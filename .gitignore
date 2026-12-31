@@ -1,0 +1,40 @@
+# 运行产物与缓存
+__pycache__/
+*.pyc
+*.pyo
+state.json
+pids.json
+run-live.log
+launch-log.txt
+.smoke-passed.json
+smoke-report.json
+smoke-report.md
+
+# 本地调试/测试产物
+_test/
+_tmp/
+_scan/
+minimax-ops/
+*.bak
+*.bak-*
+node-path.txt
+
+# 本地运行目录（relay/output 由运行时生成）
+demo-relay/
+output/
+relay/inbox/
+relay/handoff-*.md
+relay/takeover-*.txt
+relay/takeover-*.md
+relay/task-source.md
+relay/hands-required.md
+relay/board.md
+relay/checkpoint.json
+relay/next-step.md
+relay/final-report.md
+relay/usage-report.md
+relay/*.jsonl
+
+# 系统
+.DS_Store
+Thumbs.db

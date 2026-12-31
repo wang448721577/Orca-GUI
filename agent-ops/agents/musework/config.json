@@ -1,0 +1,80 @@
+{
+  "schema": "agent-adapter/v1",
+  "id": "musework",
+  "name": "MuseWork",
+  "vendor": "Muse AI",
+  "kind": "desktop",
+  "optimal": "cdp",
+  "driver": "cdp_ops",
+  "strategies": [
+    "cdp",
+    "uia",
+    "ocr",
+    "manual"
+  ],
+  "headless": false,
+  "launch": "muse",
+  "exe": "C:\\Users\\YourName\\AppData\\Local\\Programs\\muse\\muse-bin-1.5.5-R11585.1.exe",
+  "gui_process": "MuseWork.exe",
+  "cdp_port": 9246,
+  "host_app": "",
+  "models": [
+    "auto"
+  ],
+  "recipe": "gui-recipes/MuseWork.json",
+  "selectors": {
+    "input": [
+      {
+        "kind": "cdp",
+        "css": "textarea, [contenteditable=\"true\"], .ProseMirror, [role=\"textbox\"]"
+      },
+      {
+        "kind": "uia",
+        "type": "Edit",
+        "name_re": "输入|消息|提问|对话|聊天|prompt|message|chat|input"
+      },
+      {
+        "kind": "uia",
+        "type": "Document"
+      },
+      {
+        "kind": "uia",
+        "type": "Group",
+        "class_re": "ProseMirror|tiptap|editor|monaco"
+      }
+    ],
+    "new_task": [
+      {
+        "kind": "cdp",
+        "name_re": "新建任务|新对话|新建对话|New Chat|New Task|New Thread"
+      },
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "^(新建任务|新对话|新建对话|New Chat|New Task|New Thread)$"
+      }
+    ],
+    "model_button": [
+      {
+        "kind": "cdp",
+        "name_re": "模型|Model"
+      },
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "模型|Model"
+      }
+    ],
+    "send_button": [
+      {
+        "kind": "cdp",
+        "name_re": "发送|Send"
+      },
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "^(发送|发送消息|Send|Submit)$"
+      }
+    ]
+  }
+}

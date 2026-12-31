@@ -1,0 +1,59 @@
+{
+  "version": "3.13",
+  "agent": "Freebuff",
+  "process": "Freebuff.exe",
+  "cdp_port": 9334,
+  "note": "2026-12-31 探测：UIA 只有空壳（Electron 自绘）；前端资源缺失（SPA 显示 recovery UI，'entry assets are missing'，Device bridge 502），当前界面不可用。按 orchestrator 源码线索先写 CDP 配方，待界面修复后 --dump-tree/--probe_cdp 实测校准。reasoning-effort 枚举 minimal/low/medium/high/xhigh/max/ultra（默认 high）。",
+  "selectors": {
+    "input": [
+      {
+        "kind": "cdp",
+        "css": "textarea, div[contenteditable='true']"
+      }
+    ],
+    "new_task": [
+      {
+        "kind": "cdp",
+        "css": "button[aria-label='New thread']"
+      },
+      {
+        "kind": "cdp",
+        "css": "[data-testid='new-thread']"
+      }
+    ],
+    "model_button": [
+      {
+        "kind": "cdp",
+        "css": "[aria-label^='Model'], [data-testid*='model']"
+      }
+    ],
+    "intensity_button": [
+      {
+        "kind": "cdp",
+        "css": "[aria-label^='Model'], [data-testid*='effort']"
+      }
+    ],
+    "intensity_item": [
+      {
+        "kind": "cdp",
+        "css": "[data-effort]"
+      }
+    ],
+    "send_button": [
+      {
+        "kind": "cdp",
+        "css": "button[type='submit'], [data-testid='send']"
+      }
+    ]
+  },
+  "hints": {
+    "submit_key": "Enter",
+    "known_issues": ["前端资源缺失 recovery UI", "hosted-workspace:open 502"],
+    "efforts": ["minimal", "low", "medium", "high", "xhigh", "max", "ultra"],
+    "labels": {
+      "efficient": "Instant",
+      "balanced": "Default",
+      "powerful": "Max"
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "schema": "agent-adapter/v1",
+  "id": "dumate",
+  "name": "DuMate",
+  "vendor": "Baidu Qianfan",
+  "kind": "desktop",
+  "optimal": "cdp",
+  "driver": "cdp_ops",
+  "strategies": [
+    "cdp",
+    "uia",
+    "ocr",
+    "manual"
+  ],
+  "headless": false,
+  "launch": "D:\\Program Files\\DuMate\\DuMate.exe",
+  "exe": "D:\\Program Files\\DuMate\\DuMate.exe",
+  "gui_process": "DuMate.exe",
+  "cdp_port": 9242,
+  "host_app": "",
+  "models": [
+    "ernie-5.0",
+    "deepseek-v3.2"
+  ],
+  "recipe": "gui-recipes/DuMate.json",
+  "selectors": {
+    "input": [
+      {
+        "kind": "cdp",
+        "css": "textarea, [contenteditable=\"true\"], .ProseMirror, [role=\"textbox\"]"
+      },
+      {
+        "kind": "uia",
+        "type": "Edit",
+        "name_re": "输入|消息|提问|对话|聊天|prompt|message|chat|input"
+      },
+      {
+        "kind": "uia",
+        "type": "Document"
+      },
+      {
+        "kind": "uia",
+        "type": "Group",
+        "class_re": "ProseMirror|tiptap|editor|monaco"
+      }
+    ],
+    "new_task": [
+      {
+        "kind": "cdp",
+        "name_re": "新建任务|新对话|新建对话|New Chat|New Task|New Thread"
+      },
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "^(新建任务|新对话|新建对话|New Chat|New Task|New Thread)$"
+      }
+    ],
+    "model_button": [
+      {
+        "kind": "cdp",
+        "name_re": "模型|Model"
+      },
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "模型|Model"
+      }
+    ],
+    "send_button": [
+      {
+        "kind": "cdp",
+        "css": "button[title='发送']"
+      },
+      {
+        "kind": "cdp",
+        "name_re": "发送|Send"
+      },
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "^(发送|发送消息|Send|Submit)$"
+      }
+    ]
+  },
+  "hints": {
+    "assistant": [
+      ".messageWrapper"
+    ],
+    "replace_draft": true
+  }
+}

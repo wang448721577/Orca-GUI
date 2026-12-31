@@ -1,0 +1,82 @@
+{
+  "schema": "agent-adapter/v1",
+  "id": "腾讯云-ai-代码助手-coding-copilot",
+  "name": "腾讯云 AI 代码助手 (Coding Copilot)",
+  "vendor": "腾讯云",
+  "kind": "ide-plugin",
+  "optimal": "cdp",
+  "driver": "cdp_ops",
+  "strategies": [
+    "cdp",
+    "uia",
+    "ocr",
+    "manual"
+  ],
+  "headless": false,
+  "launch": "\"C:\\Users\\YourName\\.vscode\\extensions\\tencent-cloud.coding-copilot-4.12.44272834\"",
+  "exe": "D:\\Program Files\\Microsoft VS Code\\Code.exe",
+  "gui_process": "Code.exe",
+  "cdp_port": 9264,
+  "host_app": "Visual Studio Code",
+  "models": [
+    "claude-sonnet-4.5",
+    "gpt-5.1",
+    "gemini-3-pro"
+  ],
+  "recipe": "gui-recipes/腾讯云 AI 代码助手 (Coding Copilot).json",
+  "selectors": {
+    "input": [
+      {
+        "kind": "cdp",
+        "css": "textarea, [contenteditable=\"true\"], .ProseMirror, [role=\"textbox\"]"
+      },
+      {
+        "kind": "uia",
+        "type": "Edit",
+        "name_re": "输入|消息|提问|对话|聊天|prompt|message|chat|input"
+      },
+      {
+        "kind": "uia",
+        "type": "Document"
+      },
+      {
+        "kind": "uia",
+        "type": "Group",
+        "class_re": "ProseMirror|tiptap|editor|monaco"
+      }
+    ],
+    "new_task": [
+      {
+        "kind": "cdp",
+        "name_re": "新建任务|新对话|新建对话|New Chat|New Task|New Thread"
+      },
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "^(新建任务|新对话|新建对话|New Chat|New Task|New Thread)$"
+      }
+    ],
+    "model_button": [
+      {
+        "kind": "cdp",
+        "name_re": "模型|Model"
+      },
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "模型|Model"
+      }
+    ],
+    "send_button": [
+      {
+        "kind": "cdp",
+        "name_re": "发送|Send"
+      },
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "^(发送|发送消息|Send|Submit)$"
+      }
+    ]
+  }
+}

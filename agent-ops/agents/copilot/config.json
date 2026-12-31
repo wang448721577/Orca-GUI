@@ -1,0 +1,27 @@
+{
+  "schema": "agent-adapter/v1",
+  "id": "copilot",
+  "name": "GitHub Copilot CLI",
+  "vendor": "GitHub",
+  "kind": "cli",
+  "optimal": "cli",
+  "driver": "cli_ops",
+  "strategies": [
+    "cli",
+    "manual"
+  ],
+  "headless": true,
+  "launch": "\"C:\\Users\\YourName\\AppData\\Local\\github-copilot-sdk\\cli\\copilot-sdk-runtime-1.0.102-0.unstable.r40029025960.g5a14a15\\copilot.exe\" -p \"{prompt}\"",
+  "exe": "C:\\Users\\YourName\\AppData\\Local\\github-copilot-sdk\\cli\\copilot-sdk-runtime-1.0.102-0.unstable.r40029025960.g5a14a15\\copilot.exe",
+  "gui_process": "copilot.exe",
+  "cdp_port": 0,
+  "host_app": "",
+  "models": [
+    "gpt-5.4",
+    "claude-sonnet-4.5",
+    "gpt-5.1",
+    "gemini-3-pro"
+  ],
+  "recipe": "",
+  "selectors": {}
+}

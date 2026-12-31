@@ -1,0 +1,3173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>跨智能体接力台 · Agent Cross-Relay Console</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#fff; --ink:#16181d; --ink2:#5b6172; --ink3:#8b91a1;
+  --line:#e3e5ea; --line2:#eef0f4; --brand:#2f6df6; --brand-soft:#eaf0ff;
+  --ok:#0f9d58; --ok-soft:#e6f6ee; --warn:#c77700; --warn-soft:#fff4e0;
+  --danger:#d93025; --danger-soft:#fdecea; --radius:10px;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+/* 底部工具栏可收起：收起时只留一条窄条（状态 + 展开箭头），不再遮挡页面内容。
+   留白不写死：--foot-h 由 JS 按工具栏真实高度写入（实际量过：收起 50px / 展开 181px），
+   页面下边距与提示条位置都跟着它走，换窗口宽度、按钮换行也不会算出错。 */
+:root{--foot-h:50px}
+body{background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;padding:0 0 calc(var(--foot-h) + 26px)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding:16px 0;margin-bottom:18px;position:sticky;top:0;z-index:50}
+.hrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+h1{font-size:17px;font-weight:650;letter-spacing:.2px}
+.sub{font-size:12px;color:var(--ink3);font-family:var(--mono)}
+.spacer{flex:1}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px}
+.card-h{display:flex;align-items:center;gap:9px;margin-bottom:12px;flex-wrap:wrap}
+.card-h .num{width:22px;height:22px;border-radius:6px;background:var(--brand-soft);color:var(--brand);font-size:12px;font-weight:700;display:grid;place-items:center;flex:0 0 auto}
+.card-h h2{font-size:14px;font-weight:650}
+.card-h .note{font-size:12px;color:var(--ink3)}
+label{display:block;font-size:12px;color:var(--ink2);margin-bottom:5px;font-weight:500}
+input[type=text],input[type=number],textarea,select{
+  width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;
+  font:13px/1.5 inherit;color:var(--ink);outline:none;transition:border .15s,box-shadow .15s}
+input:focus,textarea:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(47,109,246,.12)}
+input[readonly]{background:#f4f5f8;color:var(--ink2)}
+textarea{resize:vertical;min-height:64px}
+select{appearance:none;background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%235b6172' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+details.adv{margin-top:12px;border:1px solid var(--line2);border-radius:8px;padding:8px 12px;background:#fafbfc}
+details.adv>summary{cursor:pointer;font-size:12.5px;color:var(--ink2);user-select:none;list-style:none;display:flex;align-items:center;gap:6px}
+details.adv>summary::before{content:'▸';color:var(--ink3);transition:.15s}
+details.adv[open]>summary::before{transform:rotate(90deg)}
+details.adv>summary::-webkit-details-marker{display:none}
+details.adv>.grid3{margin-top:10px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode{border:1.5px solid var(--line);border-radius:var(--radius);padding:13px 15px;cursor:pointer;transition:.15s;background:#fff;position:relative}
+.mode:hover{border-color:#c9d3e6}
+.mode.on{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 3px rgba(47,109,246,.08)}
+.mode .t{font-weight:650;font-size:13.5px;display:flex;align-items:center;gap:7px}
+.mode .d{font-size:12px;color:var(--ink2);margin-top:4px;line-height:1.5}
+.mode .k{position:absolute;top:12px;right:13px;font-size:11px;color:var(--brand);font-weight:600;opacity:0;transition:.15s}
+.mode.on .k{opacity:1}
+
+.slot{border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px;background:#fcfcfd;overflow:hidden}
+.slot.off{opacity:.55;background:#fafafa}
+.slot.off .slot-b{pointer-events:none;filter:grayscale(.5)}
+.slot-h{display:flex;align-items:center;gap:10px;padding:9px 12px;background:#f8f9fb;border-bottom:1px solid var(--line2)}
+.pos{font-family:var(--mono);font-size:11px;font-weight:700;color:#fff;background:var(--ink);border-radius:5px;padding:2px 7px;min-width:46px;text-align:center}
+.pos.next{background:var(--brand)}
+.slot-t{font-size:13px;font-weight:600;flex:1}
+.sw{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;font-size:12px;color:var(--ink2)}
+.sw input{display:none}
+.sw .track{width:34px;height:19px;border-radius:10px;background:#d4d7de;position:relative;transition:.18s}
+.sw .track::after{content:"";position:absolute;width:15px;height:15px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw input:checked+.track{background:var(--ok)}
+.sw input:checked+.track::after{transform:translateX(15px)}
+.slot-b{padding:12px}
+.slot-f{display:flex;gap:6px;padding:8px 12px;border-top:1px solid var(--line2);background:#fbfbfc;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:7px;padding:5px 11px;font:12px/1.4 inherit;cursor:pointer;transition:.15s;white-space:nowrap}
+.btn:hover{background:#f2f4f8;color:var(--ink);border-color:#ccd3e0}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.btn.pri:hover{background:#255cd8;color:#fff}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.danger{color:var(--danger)}
+.btn.danger:hover{background:var(--danger-soft);border-color:#f3c2bd}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.mini{font-size:11px;padding:3px 8px;border-radius:6px}
+.agent-row{display:grid;grid-template-columns:1fr 190px;gap:10px}
+.budget{display:grid;grid-template-columns:1fr 84px;gap:6px}
+.hint{font-size:11.5px;color:var(--ink3);margin-top:6px;line-height:1.5}
+.hint code{font-family:var(--mono);background:#f1f3f7;padding:1px 5px;border-radius:4px;font-size:11px;color:#3c4254}
+.pathrow{display:flex;gap:8px;align-items:center}
+.pathrow input{flex:1}
+
+/* 车道 / 角色徽章 */
+.lane{border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:12px;background:#fff}
+.lane-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:4px}
+.lane-head .lt{font-size:13px;font-weight:650}
+.lane-head .ld{font-size:11.5px;color:var(--ink3);line-height:1.5;flex:1;min-width:220px}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{font-size:10.5px;padding:2px 7px;border-radius:20px;border:1px solid var(--line);background:#f6f7f9;color:var(--ink2);white-space:nowrap}
+.chip.r{background:#eaf0ff;border-color:#c9d9ff;color:#2f6df6;font-weight:600}
+.chip.c{background:#e9f7ef;border-color:#bfe6cf;color:#0f9d58;font-weight:600}
+.chip.g{background:#fff4e0;border-color:#f4dcae;color:#c77700;font-weight:600}
+.inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.inline>label{margin:0}
+.w70{width:70px}
+.w90{width:90px}
+.w120{width:120px}
+.slot .slot-b .row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
+.slot .slot-b .row3{display:grid;grid-template-columns:1.1fr .7fr .7fr;gap:10px;margin-top:10px}
+
+/* 技能 */
+.skillbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:8px}
+.cat{border:1px solid var(--line);border-radius:8px;background:#fff;transition:.15s;overflow:hidden}
+.cat.on{border-color:var(--brand);background:var(--brand-soft)}
+.cat-main{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;cursor:pointer}
+.cat-main input{width:15px;height:15px;margin-top:2px;accent-color:var(--brand);cursor:pointer;flex:0 0 auto}
+.cat .cn{font-size:13px;font-weight:600}
+.cat .cc{font-size:11px;color:var(--ink3);font-family:var(--mono)}
+.cat .cd{font-size:11px;color:var(--ink3);margin-top:2px;line-height:1.45}
+.cat-f{padding:0 11px 9px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pick-btn{font-size:11px;padding:3px 9px;border-radius:6px;border:1px dashed #c3cbdb;background:#fff;color:var(--brand);cursor:pointer;font-family:inherit}
+.pick-btn:hover{background:var(--brand-soft);border-style:solid}
+.pick-btn.has{border-style:solid;border-color:var(--brand);font-weight:600}
+.cat-state{font-size:11px;color:var(--ink3)}
+
+/* 多选浮层 */
+.picker{position:fixed;inset:0;background:rgba(16,18,24,.34);z-index:120;display:none;align-items:center;justify-content:center;padding:24px}
+.picker.on{display:flex}
+.picker-box{background:#fff;width:min(680px,100%);max-height:80vh;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.picker-h{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.picker-h b{font-size:14px}
+.picker-h .cnt{font-size:12px;color:var(--ink3);font-family:var(--mono)}
+.picker-s{padding:10px 16px;border-bottom:1px solid var(--line2)}
+.picker-list{overflow:auto;flex:1;padding:6px 8px}
+.pitem{display:flex;gap:9px;align-items:flex-start;padding:6px 9px;border-radius:6px;cursor:pointer}
+.pitem:hover{background:#f3f6fc}
+.pitem input{width:14px;height:14px;margin-top:2px;accent-color:var(--brand);cursor:pointer;flex:0 0 auto}
+.pitem .nm{font-size:12.5px;line-height:1.45;word-break:break-all}
+.pitem .dr{font-size:10.5px;color:var(--ink3);font-family:var(--mono);word-break:break-all}
+.picker-f{padding:10px 16px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* 底部 */
+.foot{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:11px 0;z-index:60;transition:box-shadow .18s ease}
+/* 收起态：只折叠下方长说明（.flegend），保留「📝 生成配置」等动作按钮随时可点 */
+.foot.min{padding:7px 0;box-shadow:0 -3px 14px rgba(16,18,24,.07)}
+.foot.min .flegend{display:none}
+.foot-toggle,.card-toggle{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:20px;padding:4px 11px;font-size:12px;font-family:inherit;line-height:1.4;cursor:pointer;flex:0 0 auto;transition:.15s}
+.foot-toggle:hover,.card-toggle:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
+.foot-toggle .arw,.card-toggle .arw{font-size:10px;line-height:1;display:inline-block;transition:transform .18s ease}
+.foot.min .foot-toggle .arw{transform:rotate(180deg)}
+.foot-toggle.now{box-shadow:0 0 0 3px var(--brand-soft);border-color:var(--brand)}
+.frow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stat{font-size:12px;color:var(--ink2);font-family:var(--mono)}
+.stat b{color:var(--ink);font-weight:700}
+.err{color:var(--danger);font-size:12px;font-weight:600}
+.stat.okc{color:var(--ok)}
+.stat.warnc{color:var(--warn)}
+.flegend{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:11.5px;line-height:1.85;color:var(--ink3)}
+.flegend b{color:var(--ink2);font-weight:650}
+.flegend code{font-family:var(--mono);font-size:11px;background:#f4f5f8;padding:1px 5px;border-radius:4px;color:var(--ink2)}
+.drawer{position:fixed;inset:0;background:rgba(16,18,24,.42);z-index:100;display:none;align-items:flex-end;justify-content:center}
+.drawer.on{display:flex}
+.sheet{background:#fff;width:min(980px,100%);max-height:86vh;border-radius:14px 14px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -10px 40px rgba(0,0,0,.18)}
+.sheet-h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.sheet-h h3{font-size:14px;font-weight:650}
+.sheet-b{padding:16px 18px;overflow:auto;flex:1}
+pre{font-family:var(--mono);font-size:12px;line-height:1.6;background:#12141a;color:#d7dbe3;padding:14px 16px;border-radius:10px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.sheet-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:fixed;bottom:calc(var(--foot-h) + 26px);left:50%;transform:translateX(-50%) translateY(14px);background:#16181d;color:#fff;padding:9px 18px;border-radius:24px;font-size:12.5px;opacity:0;transition:.25s;pointer-events:none;z-index:200}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.divider{height:1px;background:var(--line2);margin:12px 0}
+
+/* 可折叠卡片（Skill 池 / 指令预览与编辑）：打开时默认展开，点按钮可收起 */
+.card.collapsed > .card-body{display:none}
+.card.collapsed > .card-h{border-bottom:none;margin-bottom:0}
+.card.collapsed > .card-h .note{display:none}
+.card.collapsed > .card-h .btn:not(.card-toggle){display:none}
+.card.collapsed .card-toggle .arw{transform:rotate(180deg)}
+.preset-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.preset-bar select{flex:1;min-width:220px}
+.preset-bar input{min-width:140px}
+.preset-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.preset-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:18px;border:1px solid var(--line);background:#fcfcfd;font-size:12px;cursor:pointer;transition:.15s;color:var(--ink)}
+.preset-pill:hover{border-color:var(--brand);background:var(--brand-soft)}
+.preset-pill.on{border-color:var(--brand);background:var(--brand-soft);font-weight:600}
+.preset-tag{font-size:10.5px;padding:1px 6px;border-radius:10px;background:var(--brand-soft);color:var(--brand);font-weight:600}
+.preset-del{border:none;background:none;color:var(--ink3);cursor:pointer;font-size:13px;line-height:1;padding:0 2px}
+.preset-del:hover{color:var(--err)}
+.swap-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.swap-row select{flex:1;min-width:210px}
+.swap-row input{flex:1.4;min-width:220px}
+.swap-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.swap-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:12px;border:1px solid var(--line);background:#f7f8fa;font-size:11.5px;font-family:var(--mono)}
+.swap-chip button{border:none;background:none;color:var(--ink3);cursor:pointer;padding:0 2px;font-size:12px;line-height:1}
+.swap-chip button:hover{color:var(--err)}
+.swap-chip[draggable="true"]{cursor:grab;user-select:none}
+.swap-chip.dragging{opacity:.4}
+.swap-chip.drag-over{outline:2px dashed var(--brand);outline-offset:1px}
+.model-role{font-family:inherit;font-size:10.5px;line-height:1.6;padding:0 6px;border-radius:8px;color:#fff;background:var(--brand)}
+.model-role.cand{background:#8b91a1}
+.prompt-box{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fcfcfd;margin-bottom:10px}
+.prompt-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.prompt-ta{width:100%;min-height:150px;font-family:var(--mono);font-size:12px;line-height:1.5;resize:vertical;background:#fff}
+.prompt-badge{font-size:11px;padding:2px 8px;border-radius:12px;background:var(--brand-soft);color:var(--brand);font-weight:600}
+.prompt-badge.edited{background:#fff3cd;color:#8a5a00}
+.btn.go{background:#15803d;color:#fff;border-color:#15803d}
+.btn.go:hover{background:#166534;border-color:#166534}
+.btn.stop{background:#dc2626;color:#fff;border-color:#dc2626}
+.btn.stop:hover{background:#b91c1c;border-color:#b91c1c}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hrow">
+    <h1>跨智能体接力台</h1>
+    <span class="sub" id="scanMeta">加载目录…</span>
+    <div class="spacer"></div>
+    <span class="stat" id="catalogStat"></span>
+    <button class="btn ghost mini" onclick="reloadCatalog()">重扫目录</button>
+    <button class="btn ghost mini" onclick="resetAll()">清空重配</button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- 0 组合预设（最顶端：一键选用 / 保存当前组合与标签） -->
+  <div class="card" id="presetCard">
+    <div class="card-h"><span class="num">★</span><h2>组合预设</h2>
+      <span class="note">选择预设一键套用；修改下方选项/设置后点「更新当前预设」即可保存，也可改名改标签或另存为新预设</span>
+      <div class="spacer"></div>
+      <span class="stat" id="presetStat"></span>
+    </div>
+    <div class="preset-bar">
+      <select id="presetSelect" onchange="if(this.value) applyPresetById(this.value)"></select>
+      <button class="btn pri mini" onclick="applySelectedPreset()">套用预设</button>
+      <button class="btn mini" id="presetUpdateBtn" style="border-color:var(--brand);color:var(--brand)" onclick="updateSelectedPreset()" title="把当前页面上的车道/模型/额度/监控方式与名称标签更新进所选预设">保存修改到所选</button>
+      <button class="btn ghost mini" id="presetResetBtn" style="display:none" onclick="resetSelectedPreset()" title="把已自定义修改的内置预设恢复默认">还原默认</button>
+      <button class="btn ghost mini" id="presetDelBtn" onclick="deleteSelectedPreset()">删除所选</button>
+    </div>
+    <div class="preset-bar" style="margin-top:8px">
+      <input type="text" id="presetName" placeholder="预设名称（选预设后可直接改名，点「保存修改到所选」更新）" style="flex:1.2">
+      <input type="text" id="presetTag" placeholder="标签（可选，逗号分隔，如：科研,全自动）" style="flex:1">
+      <button class="btn mini" onclick="saveCurrentAsPreset()">+ 另存为新预设</button>
+    </div>
+    <div class="preset-pills" id="presetPills"></div>
+    <div class="hint" id="presetFeedback" style="margin-top:8px;display:none"></div>
+  </div>
+
+  <!-- 1 执行方式（只有这一种：接力链 + 进程监控） -->
+  <div class="card">
+    <div class="card-h"><span class="num">1</span><h2>接力链 + 进程监控</h2>
+      <span class="note">每个位置挑一个智能体（通常是不同软件），一条接力链严格串行接力</span></div>
+    <div class="modes" style="grid-template-columns:1fr">
+      <div class="mode on" id="modeLanes" style="cursor:default">
+        <div class="t">接力链 + 进程监控 <span class="chip r">Relay + Watch</span></div>
+        <div class="d">每个位置挑一个智能体，<b>它们通常是不同软件</b>：接力链<b>严格串行</b>接力（前一位停下才起下一位）；
+          盯进度、判额度、判卡死、续跑这些监控活全部由<b>后台进程监控（--watch）零 token</b> 完成，全程不需要人工盯屏。
+          适合「不同软件各有所长，想让它们分工接力」。</div>
+      </div>
+    </div>
+    <div class="hint" id="modeHint" style="margin-top:10px">
+      当前：<b>接力链 + 进程监控</b>。下面只需要填「接力链」一条链：严格串行，前一位停下才起下一位；监控由后台进程承担。
+    </div>
+  </div>
+
+  <!-- 1b 车道说明 -->
+  <div class="card" id="laneCard">
+    <div class="card-h"><span class="num">1b</span><h2>执行分工</h2>
+      <span class="note">同一个智能体可以占多个接力位置 → 会同时开多个任务并行跑</span></div>
+    <div class="modes" style="grid-template-columns:1fr">
+      <div class="mode on" style="cursor:default">
+        <div class="t">接力链 <span class="chip r">Relay</span></div>
+        <div class="d">严格串行往下传，同一份活接着干。某位额度耗尽或失败 → 下一位接手它的未完成部分。<b>没选智能体的位置自动掠过。</b></div>
+      </div>
+    </div>
+    <div class="hint" style="margin-top:10px">
+      监控不占位置：盯进度 / 判额度 / 判卡死 / 换模型 / 自动续跑，全部由执行器自带的后台进程监控（<code>--watch</code>）零 token 完成。
+      同一个智能体占多个接力位置时，执行器会给它<b>同时开多个任务并行跑</b>，互不等待。空着的位置一律跳过，不占坑。
+    </div>
+  </div>
+
+  <!-- 2 项目与任务 -->
+  <div class="card">
+    <div class="card-h"><span class="num">2</span><h2>项目与任务</h2><span class="note">两个子目录自动派生：<code>relay\</code> 放指令，<code>output\</code> 放产出</span></div>
+    <label>任务项目目录</label>
+    <div class="pathrow" style="margin-bottom:10px">
+      <input type="text" id="projectDir" placeholder="例：D:\示例大学办公文件\我的任务_物资地图2.0">
+      <button class="btn" onclick="useDefaultDir()">用默认</button>
+    </div>
+    <div class="grid2" style="margin-bottom:10px">
+      <div><label>指令与协调目录（自动派生，执行器写在这里）</label><input type="text" id="handoffDir" readonly></div>
+      <div><label>产出目录（自动派生，智能体产物写在这里）</label><input type="text" id="outputDir" readonly></div>
+    </div>
+    <div class="hint" style="margin-top:0;margin-bottom:12px">
+      <b>两类文件分开放</b>（这是硬规矩，任务书里也会写）：<b><code>relay\</code></b> 放「生成的用于执行任务的指令等文件」——
+      配置、任务书、交接、接管包、看板、回执、流水；<b><code>output\</code></b> 放「执行项目过程中产生的文件」——
+      各位智能体的产物与总报告。目录不存在会自动创建；想改名字就直接改上面两个框（改完记得让 <code>output_dir</code> 跟着配置一起生成）。
+    </div>
+    <div class="grid2" style="margin-bottom:12px">
+      <div><label>任务标题</label><input type="text" id="taskTitle" placeholder="例：物资地图 2.0 平台项目申请书全套材料"></div>
+      <div><label>交付截止 / 时间盒（可选）</label><input type="text" id="taskDue" placeholder="例：2026-12-20 前，或 6 小时内完成"></div>
+    </div>
+    <label>任务目标与验收标准</label>
+    <textarea id="taskGoal" rows="4" placeholder="写清最终要交什么、什么算完成、有哪些硬约束（格式、字数、必须引用的材料、禁止事项）。这段原文会随交接文件一路传下去，写得越具体，接棒的智能体越不容易跑偏。"></textarea>
+  </div>
+
+  <!-- 3 接力链 -->
+  <div class="card" id="relayCard">
+    <div class="card-h"><span class="num">3</span><h2>接力链 <span class="chip r">Relay</span></h2>
+      <span class="note">严格串行 · 前一位停下才起下一位 · 上一棒交接喂给下一棒 · 空位掠过</span>
+      <div class="spacer"></div>
+      <span class="stat" id="slotCount"></span>
+    </div>
+    <div id="slots"></div>
+    <div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap;align-items:center">
+      <button class="btn" onclick="addLane('relay',1)">＋ 增加位置</button>
+      <button class="btn" onclick="addLane('relay',5)">＋5</button>
+      <button class="btn" onclick="addLane('relay',10)">＋10</button>
+      <button class="btn ghost" onclick="fillRecommended('relay')">按推荐填满空位</button>
+      <button class="btn ghost" onclick="clearEmpty('relay')">清空未选位置</button>
+      <span class="hint" style="margin:0">填了「子任务」= 这一位只做这块；留空 = 接着上一棒继续做总任务。「模型（按顺序使用 / 切换）」里选多个模型 = 第 1 个先用，失败/额度用尽时按顺序换下一个重试</span>
+    </div>
+  </div>
+
+  <!-- 4 进程监控 -->
+  <div class="card">
+    <div class="card-h"><span class="num">4</span><h2>进程监控 <span class="chip g">--watch</span></h2>
+      <span class="note">后台监控进程零 token 盯整条接力链：轮询进度、额度、卡死与回执，按规则自动动手</span></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg2,#0f172a22)">
+      <span class="chip g">唯一监控方式</span>
+      <span class="hint" style="margin:0">1 个后台监控进程（<code>orchestrator.js --watch</code>）：零 token 轮询 <code>checkpoint.json</code> 与回执，自动续跑、换模型、接力；桌面软件注不进去时由它的动手层执行「打开软件 → 新建任务 → 选模型 → 粘贴话术 → 点发送」</span>
+    </div>
+    <div class="grid2">
+      <div>
+        <label>检查点周期（分钟）</label>
+        <input type="number" id="selfBeat" min="1" step="1" value="10">
+        <div class="hint">执行器每隔这么久写一次 <code>checkpoint.json</code>，监控进程按它判读进度与卡死。</div>
+      </div>
+      <div>
+        <label>监控规则</label>
+        <input type="text" value="落在 relay\monitor-rules.json，可按项目微调" readonly style="opacity:.85">
+        <div class="hint">一键启动 <code>relay\启动程序监控.bat</code> / <code>relay\一键开跑.bat</code>（后者会自动带上监控进程）。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5 skill -->
+  <div class="card" id="skillCard">
+    <div class="card-h"><span class="num">5</span><h2>Skill 池</h2><span class="note">先选类，再在类内挑具体技能（不挑 = 整类可用）</span>
+      <div class="spacer"></div>
+      <button class="card-toggle" id="skillToggle" onclick="toggleCard('skillCard','skillToggle')" title="展开/收起 Skill 池">
+        <span class="arw">▼</span><span class="lbl">收起</span>
+      </button>
+    </div>
+    <div class="card-body">
+      <div class="skillbar">
+        <button class="btn mini" onclick="skillAll(true)">全选所有类</button>
+        <button class="btn mini" onclick="skillAll(false)">全不选</button>
+        <button class="btn mini ghost" onclick="clearPicks()">清空具体选择</button>
+        <input type="text" id="skillSearch" placeholder="筛分类…" style="max-width:200px" oninput="renderCats()">
+        <span class="spacer"></span>
+        <span class="stat" id="skillStat"></span>
+      </div>
+      <div class="cats" id="cats"></div>
+      <div class="hint" style="margin-top:10px">
+        统一池来自 <code id="skillRoot">…</code>。不按智能体分别挑：执行时由各智能体按需自取。
+        勾选类 = 该类进入候选范围；再用「选具体技能」精确限定，一个都不选则整类可用。
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 容错 -->
+  <div class="card">
+    <div class="card-h"><span class="num">6</span><h2>额度与容错</h2><span class="note">核心：额度耗尽 → 下一位接力；其余降级策略收在折叠里</span></div>
+    <div class="grid3">
+      <div>
+        <label>额度耗尽时的动作（换棒怎么走）</label>
+        <select id="limitAction">
+          <option value="graceful">先发停止指令，等它写完交接摘要再停</option>
+          <option value="kill">立即终止进程，由 WorkBuddy 代写摘要</option>
+        </select>
+        <div class="hint">停下后执行器自动生成 <code>takeover-下一位.txt</code> 接管话术，--watch 动手层或人工打开下一个软件粘贴即接上。</div>
+      </div>
+      <div>
+        <label>启动失败重试次数</label>
+        <input type="number" id="retry" min="0" max="5" step="1" value="0">
+        <div class="hint"><b>默认 0</b>：同一个模型原样再跑一遍多半还是同样结果，只白烧额度。要「换个模型再试」请在<b>接力位</b>的「模型（按顺序使用 / 切换）」里多选几个模型，失败/额度用尽时会按顺序切换。重试仍失败 → 按折叠里的降级规则走。</div>
+      </div>
+      <div>
+        <label>连续跳过上限</label>
+        <input type="number" id="maxSkip" min="1" max="20" step="1" value="3">
+        <div class="hint">接力链连续跳过这么多位 → 暂停全链路并告警。</div>
+      </div>
+      <div>
+        <label>界面显示（所有软件都开窗）</label>
+        <select id="showWindows">
+          <option value="1">开（默认）：命令行位弹「实况窗口」显示输出</option>
+          <option value="0">关：进程藏后台跑（不推荐）</option>
+        </select>
+        <div class="hint">规矩：所有用到的智能体软件都要开界面给你看；自动化不受影响。</div>
+      </div>
+    </div>
+    <div class="grid3" style="margin-top:10px;border-top:1px dashed var(--line,#ddd);padding-top:10px">
+      <div style="grid-column:1 / -1">
+        <div class="hint" style="margin-top:0;background:var(--brand-soft);color:var(--ink);padding:8px 10px;border-radius:8px;border:1px solid #c9d9ff">
+          <b>当前为「夜间无人值守」单一模式</b>：① 智能体提问 → 执行器自动答复「按最佳判断继续」并让它接着做；② 桌面软件注不进去时由监控进程的动手层自动执行「打开软件 → 新建任务 → 选模型 → 粘贴话术 → 点发送」；③ <b>防休眠由用户自行设置电脑</b>（本工具不控制休眠）。请通过 <code>relay\启动程序监控.bat</code> 启动。
+        </div>
+      </div>
+      <div>
+        <label>接力时机（v3.8）</label>
+        <select id="exhaustRule">
+          <option value="1">额度/积分耗尽或总任务完成才接力（没耗尽就停 → 同一位接着干）</option>
+          <option value="0">关闭：一位停下就交给下一位（老行为）</option>
+        </select>
+        <div class="hint">实测有的软件做完分到的一小块就停，并不是额度用光。开启后执行器按回执 <code>quota_exhausted</code> / <code>task_complete</code> 判定，不让它提前交棒。</div>
+      </div>
+      <div>
+        <label>同一位最多续跑次数</label>
+        <input type="number" id="resumeMax" min="0" max="20" step="1" value="5">
+        <div class="hint">没耗尽就停 → 让它接着干，最多这么多次；仍不报耗尽才转交下一位。</div>
+      </div>
+      <div>
+        <label>卡死判定（分钟无输出）</label>
+        <input type="number" id="stallMin" min="0" max="240" step="1" value="30">
+        <div class="hint">进程活着但这么久没有任何输出 → 判卡死，换模型或交下一位。0 = 关闭。</div>
+      </div>
+      <div>
+        <label>每位至少建几个子智能体</label>
+        <input type="number" id="minSubagents" min="0" max="20" step="1" value="3">
+        <div class="hint">其中必须有 1 个「校验型」（校对核验）。执行器在报告里逐位核查。</div>
+      </div>
+      <div>
+        <label>每位至少用几个技能</label>
+        <input type="number" id="minSkills" min="0" max="20" step="1" value="1">
+        <div class="hint">执行器按任务自动匹配技能写进任务书；回执 <code>skills_used</code> 如实报，没报会标 ⚠。</div>
+      </div>
+    </div>
+    <details class="adv">
+      <summary>更多容错与性能（默认不看：失败降级、空位、并行上限）</summary>
+      <div class="grid3">
+        <div>
+          <label>接力位失败（启动不了 / 中途崩）</label>
+          <select id="faultRelay">
+            <option value="next_slot">交给下一位接力智能体（默认）</option>
+            <option value="stop">停在这一位，等人处理</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid3">
+        <div>
+          <label>空位置处理</label>
+          <select id="emptyPolicy">
+            <option value="skip">自动掠过（默认，不占坑）</option>
+            <option value="warn">掠过但记一条告警</option>
+          </select>
+        </div>
+        <div>
+          <label>同一智能体多任务</label>
+          <select id="parallelPolicy">
+            <option value="parallel">并行开多个任务（默认）</option>
+            <option value="serial">排队串行执行</option>
+          </select>
+        </div>
+        <div>
+          <label>全局并行进程上限</label>
+          <input type="number" id="maxParallel" min="1" max="20" step="1" value="6">
+          <div class="hint">防止一次拉起太多进程把机器拖死。</div>
+        </div>
+      </div>
+    </details>
+    <div class="hint" style="margin-top:10px">
+      文件名带前缀：接力 <code>r01</code>。
+      指令与产出分两个目录：<code>relay\</code> 放任务书/交接/看板/回执/流水等协调文件，<code>output\</code> 放各智能体的产物与总报告——见第 2 卡。
+    </div>
+  </div>
+
+  <div class="card" id="promptEditCard">
+    <div class="card-h"><span class="num">6</span><h2>指令预览与编辑（各接力软件）</h2>
+      <span class="note">可直接查看并修改发给每个接力软件的指令；手动修改后自动锁定，执行与注入时按你改好的正文生效</span>
+      <div class="spacer"></div>
+      <button class="btn mini" onclick="renderPromptEditors()" title="按当前页面配置重新生成所有未手动编辑的指令">🔄 同步未编辑指令</button>
+      <button class="btn mini ghost" onclick="resetAllCustomPrompts()" title="放弃所有手动修改，全部恢复为自动生成">全部重置</button>
+      <button class="card-toggle" id="promptToggle" onclick="toggleCard('promptEditCard','promptToggle')" title="展开/收起软件指令">
+        <span class="arw">▼</span><span class="lbl">收起</span>
+      </button>
+    </div>
+    <div class="card-body" id="promptBody">
+      <div id="relayPromptsBox"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="foot" id="foot">
+  <div class="wrap">
+    <div class="frow">
+      <span class="stat" id="sumStat">尚未配置</span>
+      <span class="err" id="errStat"></span>
+      <span class="stat" id="saveStat">自动保存：检测中…</span>
+      <button class="btn mini ghost" id="stopBtn" onclick="stopService()" style="display:none" title="停掉本机那个没有窗口的后台服务">停止服务</button>
+      <div class="spacer"></div>
+      <button class="btn ghost" onclick="viewConfig()" title="只预览，不写盘：执行器只认这份 JSON">看配置</button>
+      <button class="btn ghost" onclick="viewOrder()" title="只预览，不写盘：完整执行规矩（已内联进综合指令）">看规矩</button>
+      <button class="btn ghost" onclick="viewIndex()" title="只预览，不写盘：技能索引（已内联进综合指令）">看索引</button>
+      <button class="btn ghost" onclick="viewRunbook()" title="只预览，不写盘：人看的操作手册">看手册</button>
+      <button class="btn" id="refreshBtn" onclick="actRefresh()" title="点击按当前界面设置（含你编辑后的指令）生成/刷新 relay-config.json，预生成看板与监控规则，并清理已删旧文件——不启动任何软件">📝 配置未生成</button>
+      <button class="btn go" id="startRunBtn" onclick="actStartRun()" title="新任务从这里开始：落盘后拉起执行器真正开跑（--yes），执行器会自己带上后台监控进程">🚀 一键开跑</button>
+      <button class="btn" id="startMonBtn" onclick="actToggleMonitor()" title="仅用于已有任务续守/恢复监控：启动后台监控进程（--watch）继续盯着；新任务请直接点「一键开跑」">▶ 开始监控（已有任务续守）</button>
+      <button class="btn stop" id="stopAllBtn" onclick="actStopAll()" title="把当前项目目录里正在跑的全停掉：主执行器 / 后台守望监控 / 自动续跑，以及接力位用到的软件窗口（会丢这些软件里的对话上下文）。只管本项目目录，本地服务本身不动">⏹ 停止所有进程</button>
+      <button class="foot-toggle" id="footToggle" onclick="toggleFoot()" title="展开/收起底部使用说明（按钮始终保留）">
+        <span class="arw">▼</span><span class="lbl">展开说明</span>
+      </button>
+    </div>
+    <div class="flegend">
+      <b>按钮的分工</b>：<b>📝 生成配置</b>（只落盘 relay-config.json + 预生成看板与监控规则，<b>不启动任何软件</b>）→
+      <b>🚀 一键开跑</b>（落盘后真正拉起执行器开跑，等价于双击 <code>relay\一键开跑.bat</code> 或命令行
+      <code>node orchestrator.js --config &lt;配置.json&gt; --yes</code>；执行器会自己带上后台监控进程，不用另点「▶ 开始监控（已有任务续守）」）→
+      <b>▶ 开始监控（已有任务续守）</b>（只在已有任务需要恢复守望时用；新任务直接点「一键开跑」即可）→
+      <b>⏹ 停止所有进程</b>（一键全停）。<br>
+      <b>点击顺序</b>：① 填好上面各张卡（任务 / 智能体 / 额度）→ ② 点「📝 生成配置」→ ③ 点「🚀 一键开跑」，之后看它逐位推进即可；
+      也可以填好后直接点「🚀 一键开跑」（它会先自动落盘）。<br>
+      落盘写 1 个文件到 <code>relay\</code>——<code>relay-config.json</code>（执行器的机器配置，<b>不是给智能体读的</b>）；同时让执行器预生成看板与监控规则
+      <code>board.md</code> / <code>next-step.md</code> / <code>checkpoint.json</code> / <code>monitor-rules.json</code>（<b>不启动任何智能体</b>）；
+      每位接力软件的任务书由执行器自动生成并注入（<code>relay\prompt-*.md</code> / <code>relay\takeover-*.txt</code>），不必手工粘贴；
+      左边四个「看…」按钮<b>只预览，不写盘</b>。<br>
+      <b>⏹ 停止所有进程</b>：只管<b>当前项目目录</b>——把主执行器 / 后台守望监控 / 自动续跑，连同接力位用到的<b>软件窗口</b>一起停掉
+      （软件窗口直接关，这些软件里的对话上下文会丢）；点了会先弹清单给你确认。本地服务本身、别的项目目录的进程、核实不了身份的进程一律不动。<br>
+      <b>为什么需要一个本地服务</b>：浏览器出于安全不允许网页往任意目录写文件、也不许启动本地进程。双击桌面快捷方式会在<b>后台无窗口</b>起一个
+      只监听 <code>127.0.0.1:8777</code> 的小服务，落盘和「一键开跑」都由它代劳；<b>不会留着终端窗口</b>。
+      它跟页面同生共死：关掉页面/浏览器后约 25 秒自动退出（刷新页面不会误退）；想立刻停就点左下角「停止服务」。<br>
+      <b>「🚀 一键开跑」/「⏹ 停止所有进程」点不动 / 提示旧版本</b>：说明本地服务还是老版本，双击桌面「跨智能体接力台」重开一次即可。
+    </div>
+  </div>
+</div>
+
+<!-- 技能多选浮层 -->
+<div class="picker" id="picker" onclick="if(event.target===this)closePicker()">
+  <div class="picker-box">
+    <div class="picker-h">
+      <b id="pickerTitle">选择技能</b>
+      <span class="cnt" id="pickerCount"></span>
+      <div class="spacer"></div>
+      <button class="btn mini ghost" onclick="closePicker()">关闭</button>
+    </div>
+    <div class="picker-s"><input type="text" id="pickerSearch" placeholder="搜技能名或所在目录…" oninput="renderPickerList()"></div>
+    <div class="picker-list" id="pickerList"></div>
+    <div class="picker-f">
+      <button class="btn mini" onclick="pickerSelectFiltered(true)">选中当前结果</button>
+      <button class="btn mini" onclick="pickerSelectFiltered(false)">取消当前结果</button>
+      <div class="spacer"></div>
+      <span class="cat-state" id="pickerHint"></span>
+      <button class="btn mini pri" onclick="closePicker()">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="drawer" id="drawer" onclick="if(event.target===this)closeDrawer()">
+  <div class="sheet">
+    <div class="sheet-h"><h3 id="drawerTitle">预览</h3><div class="spacer"></div>
+      <button class="btn mini" onclick="copyDrawer()">复制</button>
+      <button class="btn mini ghost" onclick="closeDrawer()">关闭</button>
+    </div>
+    <div class="sheet-b"><pre id="drawerBody"></pre></div>
+    <div class="sheet-f"><button class="btn" onclick="closeDrawer()">好</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="_scan/agents_catalog.js"></script>
+<script src="_scan/skills_index.js"></script>
+<script>
+/* ===== 状态 ===== */
+const LS_KEY = 'agent-relay-draft-v3';
+const LS_GEN = 'agent-relay-gen-v1';
+const LS_BOOT = 'agent-relay-boot-v1';
+const LANES = ['relay'];
+const LANE_META = {
+  relay:  {label:'接力链', chip:'r', box:'slots',       cnt:'slotCount'}
+};
+let CAT = {agents:[],pending:[]};
+let SK  = {categories:[],skills:[],totals:{}};
+let IDX = {};
+let S = {
+  lanes: { relay:[] },
+  skills:{ selected:new Set(), picked:{} }
+};
+let pickerCat = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1900);}
+
+/* ===== 模式：只有「接力链 + 进程监控」这一种，页面顶部静态展示，不再切换 ===== */
+function renderMode(){
+  const h=$('modeHint');
+  if(h) h.innerHTML='当前：<b>接力链 + 进程监控</b>。下面只需要填「接力链」一条链：严格串行，前一位停下才起下一位；监控由后台进程（--watch）承担。';
+}
+
+/* ===== 目录加载 ===== */
+let OTHER_ORIG = null;   // 「其他」原始的未归类技能，第一次加载时留底（否则重扫后会被兜底池覆盖掉）
+function buildSkillUnion(){
+  // 「其他」= 兜底池：把全部类里的技能合起来，同名只留一个（目录取最短的那个）
+  const seen = new Map();
+  const eat = function(key, arr){
+    (arr||[]).forEach(function(x){
+      const nm=x[0], dr=x[1]||'';
+      const cur=seen.get(nm);
+      if(cur){ if(cur.from.indexOf(key)<0) cur.from.push(key); if(dr && dr.length<cur.dir.length) cur.dir=dr; }
+      else seen.set(nm,{name:nm,dir:dr,from:[key]});
+    });
+  };
+  SK.categories.forEach(function(c){
+    if(c.key==='other') return;
+    eat(c.key, IDX[c.key]);
+  });
+  // 未归类的那批也必须并进来，否则「全部技能」名不副实
+  if(!OTHER_ORIG) OTHER_ORIG=(IDX['other']||[]).slice();
+  eat('other', OTHER_ORIG);
+  return Array.from(seen.values()).sort(function(a,b){ return a.name<b.name?-1:(a.name>b.name?1:0); });
+}
+function loadCatalog(){
+  CAT = window.AGENT_CATALOG || {agents:[],pending:[]};
+  SK  = window.SKILL_CATALOG || {categories:[],skills:[],totals:{}};
+  IDX = (window.SKILL_INDEX && window.SKILL_INDEX.index) || {};
+  // 「其他」类升级为兜底池：包含目录里全部技能（去重）
+  const union = buildSkillUnion();
+  IDX['other'] = union.map(function(x){ return [x.name, x.dir]; });
+  const oc = SK.categories.filter(function(c){ return c.key==='other'; })[0];
+  if(oc){ oc.count = union.length; oc.label = '其他（兜底 · 全部技能）'; oc.dirs = ['（目录内全部技能，去重后 '+union.length+' 个）']; }
+  const t = SK.totals||{};
+  const hl = CAT.agents.filter(a=>a.headless).length;
+  $('scanMeta').textContent = '目录扫描于 ' + (CAT.scanned_at||'—').replace('T',' ');
+  $('catalogStat').textContent = CAT.agents.length + ' 个智能体（' + hl + ' 个实测可全自动）· ' + (t.skill_files||'?') + ' 个技能';
+  $('skillRoot').textContent = SK.root || '—';
+  $('skillStat').textContent = SK.categories.length + ' 类 / ' + (t.skill_files||'?') + ' 个技能';
+  if(!$('projectDir').value) useDefaultDir();
+}
+function reloadCatalog(){
+  delete window.AGENT_CATALOG; delete window.SKILL_CATALOG; delete window.SKILL_INDEX;
+  let n=0;
+  ['_scan/agents_catalog.js','_scan/skills_index.js'].forEach(src=>{
+    const s=document.createElement('script');
+    s.src=src+'?t='+Date.now();
+    s.onload=()=>{ if(++n===2){ loadCatalog(); renderAll(); toast('目录已重新加载'); } };
+    s.onerror=()=>toast('读不到 '+src);
+    document.head.appendChild(s);
+  });
+}
+
+/* ===== 项目目录 ===== */
+function useDefaultDir(){
+  $('projectDir').value = 'D:\\示例大学办公文件\\智能体软件保存文件目录\\workBuddy\\spaces\\2026_12_13_02-49-19\\_workspace';
+  syncHandoffDir();
+}
+function syncHandoffDir(){
+  /* 两个子目录自动派生（v3.4）：relay\ 放指令与协调文件，output\ 放执行产物。
+     旧草稿里 handoffDir=项目根的值会被这里覆盖成 relay\，等于自动迁移。 */
+  const v = ($('projectDir').value||'').trim();
+  $('handoffDir').value = v ? v + '\\relay' : '';
+  const od = $('outputDir');
+  if (od) od.value = v ? v + '\\output' : '';
+  save();
+}
+
+/* ===== 槽位 ===== */
+function agentOptions(sel){
+  const g = {cli:[],desktop:[],service:[]};
+  CAT.agents.forEach(a=>{ (g[a.kind]||g.service).push(a); });
+  const grp=(label,arr)=>arr.length?('<optgroup label="'+label+'">'+arr.map(a=>
+      '<option value="'+esc(a.id)+'" '+(a.id===sel?'selected':'')+'>'+esc(a.name)+(a.headless?' ✓可全自动':'')+' — '+esc(a.vendor)+'</option>').join('')+'</optgroup>'):'';
+  const pend = (CAT.pending&&CAT.pending.length)?('<optgroup label="扫描到但未确认启动方式（需手工填）">'+
+      CAT.pending.map(n=>'<option value="__p__'+esc(n)+'">'+esc(n)+' (待确认)</option>').join('')+'</optgroup>'):'';
+  const mine = '<optgroup label="本机 / 用户自定义">'+
+      '<option value="workbuddy-self" '+(sel==='workbuddy-self'?'selected':'')+'>WorkBuddy（本机调度者）— 可当接力位</option>'+
+      '<option value="__custom__">＋ 自定义智能体…（自己写名字与启动命令）</option>'+
+      '</optgroup>';
+  return '<option value="">— 选择智能体 —</option>'+grp('命令行（可全自动接手）',g.cli)+grp('桌面应用（交接需人工点一下）',g.desktop)+grp('客户端 / 服务（适合当评审或观察）',g.service)+mine+pend;
+}
+function findAgent(id){ return CAT.agents.find(a=>a.id===id); }
+
+/* 同一智能体在几条车道/几个位置被选中：用于「并行 N 个任务」提示 */
+function agentUseCount(id, exceptLane, exceptIdx){
+  let n=0;
+  LANES.forEach(function(l){ S.lanes[l].forEach(function(s,i){
+    if(!s.on || s.agentId!==id) return;
+    if(l===exceptLane && i===exceptIdx) return;
+    n++;
+  });});
+  return n;
+}
+function laneRoleChips(agentId){
+  if(!agentId) return '';
+  let out=[];
+  LANES.forEach(function(l){ S.lanes[l].forEach(function(s,i){
+    if(s.on && s.agentId===agentId) out.push('<span class="chip '+LANE_META[l].chip+'">'+LANE_META[l].label+' '+(i+1)+'</span>');
+  });});
+  return out.join('');
+}
+function renderLane(lane){
+  const meta=LANE_META[lane], box=$(meta.box);
+  if(!box) return;
+  box.innerHTML='';
+  const list=S.lanes[lane];
+  list.forEach(function(sl,i){
+    const a=findAgent(sl.agentId);
+    const isSelf = sl.agentId==='workbuddy-self';
+    const name = a?a.name:(isSelf?'WorkBuddy（本机）':(sl.agentName||''));
+    const head = !!(a&&a.headless);
+    const others = sl.agentId? agentUseCount(sl.agentId,lane,i) : 0;
+    const div=document.createElement('div');
+    div.className='lane';
+    let h='';
+    const optBadge = (a && a.control_strategies && a.control_strategies.length)
+      ? '<span class="chip" title="选中后自动先调用最优方案">最优：'+esc(a.control_strategies.join(' → ').toUpperCase())+'</span>'
+      : '';
+    h+='<div class="lane-head">'+
+        '<span class="chip '+meta.chip+'">'+meta.label+' '+(i+1)+'</span>'+
+        '<span class="lt">'+(sl.agentId?esc(name):'<span style="color:#8b91a1;font-weight:400">未选择智能体（空位自动掠过）</span>')+'</span>'+
+        (sl.agentId?('<span class="chip">'+(head?'可全自动':(isAutoGui(name)?'可全自动（界面自动操作）':(isSelf?'本机·人工':'需人工接棒')))+'</span>'+optBadge):'')+
+        (others?('<span class="chip c">还占 '+others+' 个位置 → 并行</span>'):'')+
+        '<span class="spacer"></span>'+
+        '<label class="sw"><input type="checkbox" '+(sl.on?'checked':'')+' onchange="upd(\''+lane+'\','+i+',\'on\',this.checked)"><span class="track"></span><span>'+(sl.on?'参与':'不参与')+'</span></label>'+
+      '</div>';
+    h+='<div class="slot-b">';
+    h+='<div class="agent-row">'+
+        '<div><label>智能体软件</label><select onchange="pickAgent(\''+lane+'\','+i+',this.value)">'+agentOptions(sl.agentId)+'</select></div>'+
+        '<div><label title="按每个模型分别计算：换模型后重新计时 / 重新计量">额度/模型</label><div class="budget">'+
+          '<input type="number" min="0" step="1000" placeholder="'+(sl.unit==='none'?'等自动停止':'不限')+'" '+(sl.unit==='none'?'disabled':'')+' value="'+(sl.unit==='none'?'':esc(sl.budget))+'" onchange="upd(\''+lane+'\','+i+',\'budget\',this.value)">'+
+          '<select onchange="upd(\''+lane+'\','+i+',\'unit\',this.value)">'+
+            [['none','不算额度（等软件自动停止）'],['token','token'],['point','积分'],['min','分钟'],['call','轮次']].map(function(p){return '<option value="'+p[0]+'" '+(sl.unit===p[0]?'selected':'')+'>'+p[1]+'</option>';}).join('')+
+          '</select></div></div>'+
+      '</div>';
+    /* 模型（使用的大模型 + 换模型候选合并为一个有序列表）：第 1 个先用，后面的按顺序切换 */
+    const curModels = slotModelList(sl);
+    const modelChips = curModels.map(function(m, mi){
+      const roleTag = mi === 0 ? '<span class="model-role">使用</span>' : '<span class="model-role cand">候选'+mi+'</span>';
+      return '<span class="swap-chip" draggable="true" data-model-idx="'+mi+'"'+
+        ' ondragstart="modelDragStart(event,\''+lane+'\','+i+','+mi+')"'+
+        ' ondragover="modelDragOver(event,this)"'+
+        ' ondragleave="modelDragLeave(event,this)"'+
+        ' ondrop="modelDrop(event,\''+lane+'\','+i+','+mi+')"'+
+        ' ondragend="modelDragEnd(event)">'+
+        roleTag+'<span>'+esc(m)+'</span>'+
+        (mi > 0 ? '<button type="button" title="前移" onclick="moveSlotModel(\''+lane+'\','+i+','+mi+',-1)">↑</button>' : '')+
+        (mi < curModels.length-1 ? '<button type="button" title="后移" onclick="moveSlotModel(\''+lane+'\','+i+','+mi+',1)">↓</button>' : '')+
+        '<button type="button" title="移除 '+esc(m)+'" onclick="removeSlotModel(\''+lane+'\','+i+','+mi+')">×</button></span>';
+    }).join('');
+    h+='<div style="margin-top:10px"><label>模型（按顺序使用 / 切换）<span class="note" style="font-weight:400"> · 第 1 个为开始使用的模型，后面的失败/额度用尽时按顺序切换；都不选＝用软件默认模型</span></label>'+
+        '<div class="swap-row">'+
+          '<select aria-label="从可选模型下拉选择添加" onchange="pickSlotModel(\''+lane+'\','+i+',this.value);this.selectedIndex=0;">'+
+            swapModelOptionsHtml(a, curModels)+
+          '</select>'+
+          '<input id="modelAddInput_'+lane+'_'+i+'" type="text" value="" placeholder="输入模型名，用逗号隔开，可一次添加多个" onkeydown="if(event.key===\'Enter\'){event.preventDefault();addModelsFromInput(\''+lane+'\','+i+');}">'+
+          '<button type="button" class="btn mini" onclick="addModelsFromInput(\''+lane+'\','+i+')" title="把输入框里的模型按逗号分隔一次性添加到列表末尾">＋ 添加</button>'+
+          (curModels.length ? '<button type="button" class="btn mini ghost" onclick="clearSlotModels(\''+lane+'\','+i+')">清空</button>' : '')+
+        '</div>'+
+        (modelChips ? '<div class="swap-chips">'+modelChips+'</div>' : '')+
+        '<div class="hint">选多个模型时按这里显示的顺序切换：第 1 个先用；失败 / 额度用尽时依次换下一个重试同一位，全部试过才交给下一个软件。可<b>用鼠标拖动模型标签</b>调整顺序（也可用 ↑↓），不选＝使用软件默认模型。</div>'+
+      '</div>';
+    /* v3.13 模型使用强度（2026-12-31）：13 档统一选项，映射到各软件实际档位后由自动注入/接管话术落地 */
+    const INTENSITY_OPTS = ['','Low','Medium','High','XHigh','HighExtra','Max','低','中','高','较高','极致','极高','最高'];
+    const INTENSITY_LABEL = {'':'（不设置：用软件默认强度）',Low:'Low（低）',Medium:'Medium（中）',High:'High（高）',XHigh:'XHigh（较高/极高）',HighExtra:'HighExtra（Extra high）',Max:'Max（最高）','低':'低','中':'中','高':'高','较高':'较高','极致':'极致','极高':'极高','最高':'最高'};
+    h+='<div style="margin-top:8px"><label>模型使用强度<span class="note" style="font-weight:400"> · 选定后自动注入时会在软件里设置；映射不到该档时就近选偏低一档</span></label>'+
+        '<select aria-label="模型使用强度" onchange="upd(\''+lane+'\','+i+',\'model_intensity\',this.value)">'+
+        INTENSITY_OPTS.map(function(v){return '<option value="'+v+'" '+(String(sl.model_intensity||'')===v?'selected':'')+'>'+(INTENSITY_LABEL[v]||v)+'</option>';}).join('')+
+        '</select></div>';
+    h+='<div class="row3">'+
+        '<div><label>子任务（可留空：接着上一棒做）</label>'+
+          '<textarea rows="2" placeholder="例：接着上一棒，把全文参考文献统一成国标格式" onchange="upd(\''+lane+'\','+i+',\'subtask\',this.value)">'+esc(sl.subtask)+'</textarea></div>'+
+        '<div><label>本轮应产出</label><input type="text" placeholder="例：ch3-data.md" value="'+esc(sl.deliverable)+'" onchange="upd(\''+lane+'\','+i+',\'deliverable\',this.value)"></div>'+
+        '<div><label>子智能体数量</label><input type="number" min="1" max="64" step="1" placeholder="默认 20" value="'+esc(sl.subagents||'')+'" onchange="upd(\''+lane+'\','+i+',\'subagents\',this.value)"></div>'+
+      '</div>';
+    h+='<details class="adv"><summary>高级启动选项（启动命令 / 进程名 / 打开方式 / 会话模式 / 界面自动化控件序号）</summary>'+
+        '<div class="hint" style="margin-top:6px">已注册的 51 款软件默认自动识别进程名与路径，此处仅在手动新增未知软件或需要覆写时才改。</div>'+
+        '<div class="row3" style="margin-top:8px">'+
+          '<div><label>界面进程名 / PID（自动填充，仅自定义时改）</label>'+
+            '<input type="text" value="'+esc(sl.gui_process||'')+'" placeholder="例：WorkBuddy-app" onchange="upd(\''+lane+'\','+i+',\'gui_process\',this.value)"></div>'+
+          '<div style="grid-column:span 2"><label>打开方式（界面软件怎么启动；换棒接管时写给操作进程/人工照做）</label>'+
+            '<input type="text" value="'+esc(sl.open_cmd||'')+'" placeholder="例：C:\\Program Files\\X\\X.exe　或　快捷方式路径" onchange="upd(\''+lane+'\','+i+',\'open_cmd\',this.value)"></div>'+
+        '</div>'+
+        '<div style="margin-top:8px"><label>启动命令（可改；<code>{prompt}</code> 替换为本棒任务全文）</label>'+
+          '<input type="text" value="'+esc(sl.launch)+'" placeholder="claude -p "{prompt}"" onchange="upd(\''+lane+'\','+i+',\'launch\',this.value)"></div>'+
+        '<div class="row3" style="margin-top:8px">'+
+          '<div><label>会话模式</label><select onchange="upd(\''+lane+'\','+i+',\'session\',this.value)">'+
+            '<option value=""'+(sl.session?'':' selected')+'>一次性（跑完就退出）</option>'+
+            '<option value="interactive"'+(sl.session==='interactive'?' selected':'')+'>常驻（可连续追问，任务书走 stdin）</option>'+
+          '</select></div>'+
+          '<div><label>输入框元素序号（支持 #187 或 0=自动）</label>'+
+            '<input type="text" value="'+esc(sl.gui_index||0)+'" placeholder="0=自动 或 #187" onchange="upd(\''+lane+'\','+i+',\'gui_index\',this.value)"></div>'+
+          '<div><label>发送键（按钮未填时）</label><select onchange="upd(\''+lane+'\','+i+',\'inject_send\',this.value)">'+
+            '<option value=""'+(!sl.inject_send?' selected':'')+'>回车 Enter（默认）</option>'+
+            '<option value="ctrl-enter"'+(sl.inject_send==='ctrl-enter'?' selected':'')+'>Ctrl+Enter</option>'+
+            '<option value="none"'+(sl.inject_send==='none'?' selected':'')+'>只粘贴不发送</option>'+
+          '</select></div>'+
+        '</div>'+
+        '<div class="row3" style="margin-top:8px">'+
+          '<div><label>窗口标题正则（多窗口时锁定）</label><input type="text" value="'+esc(sl.gui_title||'')+'" placeholder="可选" onchange="upd(\''+lane+'\','+i+',\'gui_title\',this.value)"></div>'+
+          '<div><label>新建任务按钮（名或 #序号）</label><input type="text" value="'+esc(sl.gui_new_task||'')+'" placeholder="留空用预设；例 新建任务 或 #12" onchange="upd(\''+lane+'\','+i+',\'gui_new_task\',this.value)"></div>'+
+          '<div><label>发送按钮（名或 #序号）</label><input type="text" value="'+esc(sl.gui_send_button||'')+'" placeholder="留空用预设；例 发送消息" onchange="upd(\''+lane+'\','+i+',\'gui_send_button\',this.value)"></div>'+
+        '</div>'+
+        '<div class="row3" style="margin-top:8px">'+
+          '<div><label>模型选择按钮（class:/名/#序号）</label><input type="text" value="'+esc(sl.gui_model_button||'')+'" placeholder="可选" onchange="upd(\''+lane+'\','+i+',\'gui_model_button\',this.value)"></div>'+
+          '<div><label>授权按钮（如 始终授权）</label><input type="text" value="'+esc(sl.gui_permission||'')+'" placeholder="可选" onchange="upd(\''+lane+'\','+i+',\'gui_permission\',this.value)"></div>'+
+          '<div><label>Electron CDP 端口（可选）</label><input type="number" min="0" step="1" value="'+(sl.gui_cdp_port||'')+'" placeholder="0=走UIA；如 9222" onchange="upd(\''+lane+'\','+i+',\'gui_cdp_port\',this.value)"></div>'+
+        '</div>'+
+        '<div style="margin-top:8px;display:flex;gap:8px;align-items:center">'+
+          '<button class="btn mini" onclick="probeSlotTree(\''+lane+'\','+i+')">探测控件树（--gui-tree）</button>'+
+          '<span class="hint" style="margin:0">只读探测该软件当前窗口控件树并给出推荐 #序号（需本地服务已连接）。</span>'+
+        '</div>'+
+      '</details>';
+    h+='<div class="hint">「子智能体数量」是这位自建子代理的个数（<code>plan.json</code> 的规划值不超过它）。'+
+        '<b>换棒接管</b>：额度用光时执行器生成 <code>takeover-<位置>.txt</code>（接管话术 + 打开方式 + 用哪个模型），由<b>--watch 动手层或人工</b>打开下一个软件整段粘贴即接上。</div>';
+    if(isSelf) h+='<div class="hint">WorkBuddy 就是调度者本身：轮到它时执行器把任务书写到文件并提示你交给 WorkBuddy，不另起进程。</div>';
+    h+='</div>';
+    h+='<div class="slot-f">'+
+        '<button class="btn mini" onclick="moveLane(\''+lane+'\','+i+',-1)" '+(i===0?'disabled':'')+'>↑ 上移</button>'+
+        '<button class="btn mini" onclick="moveLane(\''+lane+'\','+i+',1)" '+(i===list.length-1?'disabled':'')+'>↓ 下移</button>'+
+        '<button class="btn mini" onclick="insertLane(\''+lane+'\','+i+')">在下方插入</button>'+
+        '<button class="btn mini" onclick="dupLane(\''+lane+'\','+i+')">复制此位置</button>'+
+        '<div class="spacer"></div>'+
+        (sl.subtask?('<span class="chip">子任务已填 → 只做这块</span>'):'')+
+        (slotModelList(sl).length?('<span class="chip">模型 ×'+slotModelList(sl).length+'（按序切换）</span>'):'')+
+        '<button class="btn mini danger" onclick="delLane(\''+lane+'\','+i+')">删除此位置</button>'+
+      '</div>';
+    div.innerHTML=h;
+    box.appendChild(div);
+  });
+  if(!list.length) box.innerHTML='<div class="hint">这一栏还没有位置，点下面的按钮加。</div>';
+}
+function renderSlots(){ LANES.forEach(renderLane); updateSummary(); if(typeof renderPromptEditors==='function') renderPromptEditors(); }
+
+/* ===== 技能 ===== */
+function renderCats(){
+  const box=$('cats'); const q=($('skillSearch').value||'').toLowerCase();
+  const list = SK.categories.filter(c=>{
+    if(!q) return true;
+    return c.label.toLowerCase().indexOf(q)>=0||c.key.indexOf(q)>=0||(c.dirs||[]).join(' ').toLowerCase().indexOf(q)>=0;
+  });
+  box.innerHTML = list.map(c=>{
+    const on=S.skills.selected.has(c.key);
+    const picked=(S.skills.picked[c.key]||[]);
+    const total=(IDX[c.key]||[]).length || c.count || 0;
+    const state = !on ? '未启用' : (picked.length ? ('已限定 '+picked.length+' / '+total+' 个') : ('整类 '+total+' 个可用'));
+    return '<div class="cat '+(on?'on':'')+'">'+
+      '<label class="cat-main">'+
+        '<input type="checkbox" '+(on?'checked':'')+' onchange="toggleCat(\''+c.key+'\',this.checked)">'+
+        '<div><div class="cn">'+esc(c.label)+'</div>'+
+          '<div class="cc">'+total+' 个技能'+((c.dirs||[]).length?(' · '+c.dirs.length+' 个目录'):'')+'</div>'+
+          ((c.dirs&&c.dirs.length)?('<div class="cd">'+esc(c.dirs.slice(0,3).join(' · '))+'</div>'):'')+
+        '</div>'+
+      '</label>'+
+      '<div class="cat-f">'+
+        '<button class="pick-btn '+(picked.length?'has':'')+'" onclick="openPicker(\''+c.key+'\',event)" '+(on?'':'disabled style="opacity:.4;cursor:not-allowed"')+'>选具体技能'+(picked.length?(' ('+picked.length+')'):'')+'</button>'+
+        '<span class="cat-state">'+state+'</span>'+
+      '</div>'+
+    '</div>';
+  }).join('') || '<div class="hint">没有匹配的分类</div>';
+  updateSummary();
+}
+function toggleCat(k,on){ on?S.skills.selected.add(k):S.skills.selected.delete(k); renderCats(); }
+function skillAll(on){
+  S.skills.selected = on? new Set(SK.categories.map(c=>c.key)) : new Set();
+  renderCats();
+}
+function clearPicks(){ S.skills.picked={}; renderCats(); toast('已清空具体选择，改为整类可用'); }
+function openPicker(cat, ev){
+  if(ev){ ev.preventDefault(); ev.stopPropagation(); }
+  if(!S.skills.selected.has(cat)) return;
+  pickerCat=cat;
+  const c=SK.categories.find(x=>x.key===cat)||{label:cat};
+  $('pickerTitle').textContent='选择技能 · '+c.label;
+  $('pickerSearch').value='';
+  $('picker').classList.add('on');
+  renderPickerList();
+  setTimeout(function(){ try{$('pickerSearch').focus();}catch(e){} },50);
+}
+function closePicker(){ $('picker').classList.remove('on'); pickerCat=null; renderCats(); }
+function filteredSkills(){
+  const arr = (IDX[pickerCat]||[]);
+  const q = ($('pickerSearch').value||'').toLowerCase().trim();
+  if(!q) return arr;
+  return arr.filter(function(x){
+    return (x[0]||'').toLowerCase().indexOf(q)>=0 || (x[1]||'').toLowerCase().indexOf(q)>=0;
+  });
+}
+function renderPickerList(){
+  const arr = filteredSkills();
+  const sel = new Set(S.skills.picked[pickerCat]||[]);
+  const LIMIT = 300;
+  const shown = arr.slice(0,LIMIT);
+  $('pickerList').innerHTML = shown.length ? shown.map(function(x){
+    const on=sel.has(x[0]);
+    return '<label class="pitem"><input type="checkbox" '+(on?'checked':'')+' data-name="'+esc(x[0])+'" onchange="pickerToggle(this.dataset.name,this.checked)">'+
+      '<div><div class="nm">'+esc(x[0])+'</div><div class="dr">'+esc(x[1])+'</div></div></label>';
+  }).join('') : '<div class="hint" style="padding:14px">没有匹配的技能</div>';
+  $('pickerCount').textContent = arr.length+' 个匹配 · 已选 '+sel.size;
+  $('pickerHint').textContent = arr.length>LIMIT ? ('仅显示前 '+LIMIT+' 个，请用搜索缩小') : '';
+}
+function pickerToggle(name,on){
+  const arr=S.skills.picked[pickerCat]||[];
+  const i=arr.indexOf(name);
+  if(on && i<0) arr.push(name);
+  if(!on && i>=0) arr.splice(i,1);
+  S.skills.picked[pickerCat]=arr;
+  renderPickerList(); save();
+}
+function pickerSelectFiltered(on){
+  const names = filteredSkills().map(x=>x[0]);
+  // 「其他」兜底池有 7000+ 条，全勾一遍等于整类可用，反而把配置撑成几 MB —— 拦住
+  if(on && names.length>800){
+    toast('一次点 '+names.length+' 个等于整类可用，直接不勾更省；请用搜索缩小范围');
+    return;
+  }
+  const cur = new Set(S.skills.picked[pickerCat]||[]);
+  names.forEach(n=> on?cur.add(n):cur.delete(n));
+  S.skills.picked[pickerCat]=Array.from(cur);
+  if(!S.skills.picked[pickerCat].length) delete S.skills.picked[pickerCat];
+  renderPickerList(); renderCats(); save();
+}
+
+/* ===== 交互 ===== */
+/* 换模型候选：用户自己填的模型名，逗号（中英文逗号、顿号、换行都算分隔符）分隔。
+   解析规则与执行器一致：去空白 → 去空项 → 去重；空输入 = 空数组 []，不写 null。
+   模型名不做格式校验——用户填什么都算数。 */
+function parseSwapModels(v){
+  let arr=[];
+  if(Array.isArray(v)) arr=v.slice();
+  else if(typeof v==='string') arr=v.split(/[,，、\n\r]+/);
+  const out=[];
+  arr.forEach(function(x){
+    const s=String(x==null?'':x).trim();
+    if(s && out.indexOf(s)<0) out.push(s);
+  });
+  return out;
+}
+function blankSlot(lane){
+  return {on:false, agentId:'', model:'', budget:'', unit:'token',
+          subtask:'', deliverable:'', instances:1, subagents:'',
+          launch:'', agentName:'', kind:'', swap_models:[], custom_prompt:'', custom_locked:false};
+}
+function pickAgent(lane,i,id){
+  const sl=S.lanes[lane][i]; if(!sl) return;
+  if(id==='__custom__'){
+    const nm=(prompt('自定义智能体的名字（例：我的 Kimi 助手）','')||'').trim();
+    if(!nm){ renderLane(lane); return; }
+    const cmd=(prompt('它的启动命令（用 {prompt} 代表任务全文；留空=只做人工接棒）','')||'').trim();
+    sl.agentId='custom_'+nm; sl.agentName=nm; sl.kind='custom';
+    sl.launch=cmd||''; sl.model=''; sl.swap_models=[];
+  }else if(id==='workbuddy-self'){
+    sl.agentId='workbuddy-self'; sl.agentName='WorkBuddy（本机）'; sl.kind='self'; sl.launch=''; sl.model=''; sl.swap_models=[];
+  }else if(id && id.indexOf('__p__')===0){
+    const nm=id.slice(5);
+    sl.agentId='custom_'+nm; sl.agentName=nm; sl.kind='unknown';
+    sl.launch=nm+' "{prompt}"'; sl.model=''; sl.swap_models=[];
+  }else{
+    const a=findAgent(id);
+    sl.agentId=id||'';
+    sl.model=a&&a.models?a.models[0]:'';
+    sl.swap_models=[];
+    sl.launch=a?(a.launch||''):'';
+    sl.agentName=a?a.name:'';
+    sl.kind=a?a.kind:'';
+    if(a && !a.headless){
+      // 切换软件时同步覆盖旧软件的进程名/启动命令/CDP 端口，避免残留上一款软件的字段
+      sl.gui_process = a.exe ? (String(a.exe).split(/[\\/]/).pop() || '') : '';
+      sl.open_cmd = a.exe || '';
+      sl.gui_cdp_port = a.cdp_port || '';
+      sl.gui_index = 0;
+    }else{
+      sl.gui_process = '';
+      sl.open_cmd = '';
+      sl.gui_cdp_port = '';
+      sl.gui_index = 0;
+    }
+  }
+  if(sl.agentId) sl.on = true;
+  renderSlots(); save();
+}
+function allSoftwareModelsPool(){
+  const pool = [];
+  const byModel = {};
+  (CAT.agents || []).forEach(function(ag){
+    const mods = (ag.models || []).filter(function(m){ return m && m !== 'auto'; });
+    mods.slice(0, 30).forEach(function(m){
+      if(!byModel[m]){
+        byModel[m] = { model: m, agents: [ag.name || ag.id] };
+        pool.push(byModel[m]);
+      }else if(byModel[m].agents.length < 3 && byModel[m].agents.indexOf(ag.name || ag.id) < 0){
+        byModel[m].agents.push(ag.name || ag.id);
+      }
+    });
+  });
+  return pool;
+}
+function swapModelOptionsHtml(agentObj, curList){
+  const curSet = new Set((curList || []).map(String));
+  const selfMods = (agentObj && Array.isArray(agentObj.models)) ? agentObj.models.filter(function(m){ return m && m !== 'auto'; }) : [];
+  let out = '<option value="">+ 从软件可选模型下拉选择添加…</option>';
+  if(selfMods.length){
+    const batchCount = Math.min(selfMods.length, 20);
+    out += '<option value="__add_self_all__">★ 一键添加本软件（'+esc(agentObj.name||agentObj.id)+'）可选模型（'+batchCount+(selfMods.length>20?' / 共'+selfMods.length:'')+' 个）</option>';
+  }
+  out += '<option value="__custom__">✎ 手动输入自定义模型…</option>';
+  if(selfMods.length){
+    out += '<optgroup label="本软件可选模型 · '+esc(agentObj.name||agentObj.id)+'（'+selfMods.length+' 个）">'+
+      selfMods.map(function(m){
+        return '<option value="'+esc(m)+'">'+(curSet.has(m)?'✓ ':'')+esc(m)+'</option>';
+      }).join('')+'</optgroup>';
+  }
+  const pool = allSoftwareModelsPool().filter(function(item){
+    return selfMods.indexOf(item.model) < 0;
+  });
+  if(pool.length){
+    out += '<optgroup label="其他已安装软件的可选模型汇总（'+pool.length+' 个）">'+
+      pool.map(function(item){
+        const tag = item.agents.join('/');
+        return '<option value="'+esc(item.model)+'">'+(curSet.has(item.model)?'✓ ':'')+esc(item.model)+'  ['+esc(tag)+']</option>';
+      }).join('')+'</optgroup>';
+  }
+  return out;
+}
+/* 合并后的模型列表：第 1 个是「使用的大模型」，其余按顺序作为候选切换。
+   底层仍兼容执行器字段：model = 第 1 个，swap_models = 后面的候选。 */
+function slotModelList(sl){
+  const out = [];
+  const add = function(m){
+    const s = String(m == null ? '' : m).trim();
+    if(s && s !== 'auto' && out.indexOf(s) < 0) out.push(s);
+  };
+  if(sl){
+    add(sl.model);
+    (Array.isArray(sl.swap_models) ? sl.swap_models : []).forEach(add);
+  }
+  return out;
+}
+function setSlotModels(sl, list){
+  if(!sl) return;
+  const arr = parseSwapModels(list).filter(function(m){ return m && m !== 'auto'; });
+  sl.model = arr.length ? arr[0] : '';
+  sl.swap_models = arr.slice(1);
+}
+function addSlotModels(lane, i, newModels){
+  const sl = S.lanes[lane] && S.lanes[lane][i];
+  if(!sl) return;
+  const cur = slotModelList(sl);
+  (newModels || []).forEach(function(m){
+    const s = String(m == null ? '' : m).trim();
+    if(s && s !== 'auto' && cur.indexOf(s) < 0) cur.push(s);
+  });
+  setSlotModels(sl, cur);
+  renderSlots(); save(); updateSummary();
+}
+function pickSlotModel(lane, i, val){
+  const sl = S.lanes[lane] && S.lanes[lane][i];
+  if(!sl || !val) return;
+  if(val === '__add_self_all__'){
+    const a = findAgent(sl.agentId);
+    const mods = (a && Array.isArray(a.models)) ? a.models.filter(function(m){ return m && m !== 'auto'; }).slice(0, 20) : [];
+    if(!mods.length){ toast('该软件暂无具体模型清单，可从下方其他软件汇总或手动输入'); return; }
+    addSlotModels(lane, i, mods);
+    toast('已按顺序添加 ' + mods.length + ' 个模型');
+    return;
+  }
+  if(val === '__custom__'){
+    const m = (prompt('输入模型名（支持逗号分隔批量添加，按输入顺序使用/切换）', '') || '').trim();
+    if(m) addSlotModels(lane, i, parseSwapModels(m));
+    return;
+  }
+  addSlotModels(lane, i, [val]);
+}
+function removeSlotModel(lane, i, idx){
+  const sl = S.lanes[lane] && S.lanes[lane][i];
+  if(!sl) return;
+  const cur = slotModelList(sl);
+  if(idx < 0 || idx >= cur.length) return;
+  cur.splice(idx, 1);
+  setSlotModels(sl, cur);
+  renderSlots(); save(); updateSummary();
+}
+function addModelsFromInput(lane, i){
+  const sl = S.lanes[lane] && S.lanes[lane][i];
+  if(!sl) return;
+  const inp = document.getElementById('modelAddInput_' + lane + '_' + i);
+  const raw = inp ? String(inp.value || '') : '';
+  const arr = parseSwapModels(raw);
+  if(!arr.length){ toast('请输入模型名，用逗号隔开（例如 gpt-5, claude-opus-4-5）'); if(inp) inp.focus(); return; }
+  const before = slotModelList(sl).length;
+  addSlotModels(lane, i, arr);
+  const after = slotModelList(sl).length;
+  toast(after > before ? ('已添加 ' + (after - before) + ' 个模型') : '这些模型已经在列表里了');
+}
+let MODEL_DRAG = null;
+function modelDragStart(ev, lane, i, idx){
+  MODEL_DRAG = { lane: lane, i: i, idx: idx };
+  try { ev.dataTransfer.effectAllowed = 'move'; ev.dataTransfer.setData('text/plain', String(idx)); } catch (e) { }
+  try { ev.currentTarget.classList.add('dragging'); } catch (e) { }
+}
+function modelDragOver(ev, el){
+  ev.preventDefault();
+  try { ev.dataTransfer.dropEffect = 'move'; } catch (e) { }
+  if(el) el.classList.add('drag-over');
+}
+function modelDragLeave(ev, el){
+  if(el) el.classList.remove('drag-over');
+}
+function modelDrop(ev, lane, i, targetIdx){
+  ev.preventDefault();
+  if(!MODEL_DRAG || MODEL_DRAG.lane !== lane || MODEL_DRAG.i !== i) { MODEL_DRAG = null; return; }
+  const from = MODEL_DRAG.idx;
+  MODEL_DRAG = null;
+  if(from === targetIdx) { renderSlots(); return; }
+  const sl = S.lanes[lane] && S.lanes[lane][i];
+  if(!sl) return;
+  const cur = slotModelList(sl);
+  if(from < 0 || from >= cur.length || targetIdx < 0 || targetIdx >= cur.length) return;
+  const moved = cur.splice(from, 1)[0];
+  cur.splice(targetIdx, 0, moved);
+  setSlotModels(sl, cur);
+  renderSlots(); save(); updateSummary();
+}
+function modelDragEnd(ev){
+  MODEL_DRAG = null;
+  try { ev.currentTarget.classList.remove('dragging'); } catch (e) { }
+  const over = document.querySelectorAll('.swap-chip.drag-over');
+  for (let k = 0; k < over.length; k++) over[k].classList.remove('drag-over');
+}
+function moveSlotModel(lane, i, idx, d){
+  const sl = S.lanes[lane] && S.lanes[lane][i];
+  if(!sl) return;
+  const cur = slotModelList(sl);
+  const j = idx + d;
+  if(idx < 0 || idx >= cur.length || j < 0 || j >= cur.length) return;
+  const t = cur[idx]; cur[idx] = cur[j]; cur[j] = t;
+  setSlotModels(sl, cur);
+  renderSlots(); save(); updateSummary();
+}
+function clearSlotModels(lane, i){
+  const sl = S.lanes[lane] && S.lanes[lane][i];
+  if(!sl) return;
+  setSlotModels(sl, []);
+  renderSlots(); save(); updateSummary();
+}
+function upd(lane,i,k,v){
+  const sl=S.lanes[lane][i]; if(!sl) return;
+  if(k==='model' && v==='__custom__'){
+    const m=(prompt('模型名（例：claude-opus-4-6）','')||'').trim();
+    if(m) sl.model=m;
+  }else if(k==='models'){
+    setSlotModels(sl, parseSwapModels(v));
+    renderSlots();
+  }else if(k==='swap_models'){
+    sl.swap_models=parseSwapModels(v);
+  }else if(k==='unit'){
+    sl.unit=v;
+    if(v==='none') sl.budget='';
+    renderSlots();
+  }else{
+    sl[k]=v;
+  }
+  if(k==='on') renderSlots();
+  save(); updateSummary();
+}
+function moveLane(lane,i,d){
+  const a=S.lanes[lane]; const j=i+d;
+  if(j<0||j>=a.length) return;
+  const t=a[i]; a[i]=a[j]; a[j]=t;
+  renderSlots(); save();
+}
+function insertLane(lane,i){
+  S.lanes[lane].splice(i+1,0,blankSlot(lane)); renderSlots(); save();
+}
+function dupLane(lane,i){
+  const c=JSON.parse(JSON.stringify(S.lanes[lane][i]));
+  S.lanes[lane].splice(i+1,0,c); renderSlots(); save();
+}
+function delLane(lane,i){
+  const a=S.lanes[lane];
+  if(a.length<=1){ a[0]=blankSlot(lane); renderSlots(); save(); return; }
+  a.splice(i,1); renderSlots(); save();
+}
+function addLane(lane,n){
+  n=n||1;
+  for(let k=0;k<n;k++) S.lanes[lane].push(blankSlot(lane));
+  renderSlots(); save();
+  const total=LANES.reduce((s,l)=>s+S.lanes[l].length,0);
+  if(total>40) toast('位置已达 '+total+' 个，页面会变慢');
+}
+function clearEmpty(lane){
+  const a=S.lanes[lane];
+  const keep=a.filter(s=>s.agentId);
+  S.lanes[lane]=keep.length?keep:[blankSlot(lane)];
+  renderSlots(); save();
+  toast(LANE_META[lane].label+'：清掉了 '+(a.length-S.lanes[lane].length)+' 个空位置');
+}
+function fillRecommended(lane){
+  const a=S.lanes[lane];
+  const used={};
+  a.forEach(function(s){ if(s.agentId) used[s.agentId]=1; });
+  const picks=CAT.agents.filter(function(x){ return x.headless && !used[x.id]; }).map(function(x){ return x.id; });
+  let k=0;
+  a.forEach(function(sl,i){ if(sl.agentId) return; if(k<picks.length){ pickAgent(lane,i,picks[k]); k++; } });
+  renderSlots(); save();
+  toast('已按推荐补位'+(k?'（'+k+' 个）':'（没有更多可用智能体）'));
+}
+
+function buildPlan(){
+  const lanes={}, byAgent={};
+  const add=function(l,label,s,i){
+    const id=s.agentId;
+    const a=findAgent(id);
+    const nm=s.agentName||(a?a.name:'')||(id==='workbuddy-self'?'WorkBuddy（本机）':id);
+    const rec=byAgent[id]||(byAgent[id]={agentId:id, agentName:nm, kind:(a?a.kind:(s.kind||'custom')),
+                                        headless:!!(a&&a.headless), roles:[], tasks:[]});
+    rec.roles.push(label+' '+(i+1));
+    rec.tasks.push({lane:l, seq:i+1, subtask:s.subtask||s.scope||'', instances:Math.max(1,Number(s.instances)||1)});
+  };
+  LANES.forEach(function(l){
+    lanes[l]=S.lanes[l].filter(function(s){ return s.on && s.agentId; });
+    lanes[l].forEach(function(s,i){ add(l, LANE_META[l].label, s, i); });
+  });
+  Object.keys(byAgent).forEach(function(id){ byAgent[id].parallel_tasks=byAgent[id].tasks.length; });
+  return {lanes:lanes, byAgent:byAgent};
+}
+function updateSummary(){
+  const p=buildPlan();
+  const r=p.lanes.relay.length;
+  const ids=Object.keys(p.byAgent);
+  const multi=ids.filter(function(id){ return p.byAgent[id].parallel_tasks>1; });
+  const totalTasks=ids.reduce(function(s2,id){ return s2+p.byAgent[id].parallel_tasks; },0);
+  const pickedN=Object.keys(S.skills.picked).reduce(function(a,k){ return a+(S.skills.picked[k]||[]).length; },0);
+  const dedup=resolvedSkills();
+  if($('slotCount')) $('slotCount').textContent='共 '+S.lanes.relay.length+' 个位置 · 启用 '+r;
+  $('sumStat').innerHTML = '接力 '+r+' → '+totalTasks+' 个任务'
+    + (multi.length?('，其中 '+multi.length+' 个位置同时跑多个'):'')
+    + ' · 技能 '+S.skills.selected.size+' 类'
+    + (pickedN?('（限定 '+pickedN+' 项→去重后 '+dedup.list.length+' 个）'):('（整类→去重后 '+dedup.list.length+' 个）'));
+  const bad=[];
+  const n=S.lanes.relay.filter(function(x){ return x.on && !x.agentId; }).length;
+  if(n) bad.push(LANE_META.relay.label+'有 '+n+' 个启用位没选智能体');
+  $('errStat').textContent=bad.join('；');
+}
+
+/* ===== 技能：跨类去重 + 「其他」兜底 ===== */
+function resolvedSkills(){
+  // 把所选分类展开成具体技能名，同名只留一个（目录取最短的），记下来源分类
+  const cats=S.skills.selected;
+  const explicit={};
+  const seen=new Map();
+  const raw=[];
+  cats.forEach(function(k){
+    if(k==='other') return;                       // 「其他」本身就是兜底池，避免重复计入
+    const picked=S.skills.picked[k];
+    let arr;
+    if(picked&&picked.length){ arr=picked.map(function(n){ return [n,'']; }); explicit[k]=picked.slice(); }
+    else { arr=(IDX[k]||[]); }
+    arr.forEach(function(x){
+      const nm=x[0], dr=x[1]||'';
+      raw.push(nm);
+      const cur=seen.get(nm);
+      if(cur){ if(cur.from.indexOf(k)<0) cur.from.push(k); if(dr && dr.length<cur.dir.length) cur.dir=dr; }
+      else seen.set(nm,{name:nm,dir:dr,from:[k]});
+    });
+  });
+  if(cats.has('other')){
+    const p=S.skills.picked['other'];
+    const arr=(p&&p.length)?p.map(function(n){ return [n,'']; }):(IDX['other']||[]);
+    arr.forEach(function(x){
+      const nm=x[0], dr=x[1]||'';
+      raw.push(nm);
+      const cur=seen.get(nm);
+      if(cur){ if(cur.from.indexOf('other')<0) cur.from.push('other'); if(dr && dr.length<cur.dir.length) cur.dir=dr; }
+      else seen.set(nm,{name:nm,dir:dr,from:['other']});
+    });
+  }
+  const list=Array.from(seen.values()).sort(function(a,b){ return a.name.localeCompare(b.name,'zh'); });
+  return {list:list, explicit:explicit, dedup:{raw:raw.length, unique:list.length, dropped:raw.length-list.length}};
+}
+/* ===== 校验 / 输出 ===== */
+function selectedSkillPayload(){
+  const cats=Array.from(S.skills.selected);
+  const r=resolvedSkills();
+  return {
+    selected_categories:cats,
+    explicit:r.explicit,
+    resolved_skills:r.list.map(function(x){ return {name:x.name, dir:x.dir, from:x.from}; }),
+    dedup:r.dedup
+  };
+}
+function slotPayload(lane,s,i){
+  const a=findAgent(s.agentId);
+  const isSelf=s.agentId==='workbuddy-self';
+  const ml=slotModelList(s);
+  const o={
+    slot:i+1, agentId:s.agentId,
+    agentName:s.agentName||(a?a.name:(isSelf?'WorkBuddy（本机）':s.agentId)),
+    kind:a?a.kind:(s.kind||'custom'),
+    headless:!!(a&&a.headless),
+    host:isSelf,
+    exe:a?(a.exe||''):'',
+    model:ml.length?ml[0]:'',
+    launch:s.launch||'',
+    budget:(s.unit==='none'||s.budget===''||s.budget==null)?null:Number(s.budget),
+    unit:s.unit,
+    subtask:s.subtask||'',
+    deliverable:s.deliverable||'',
+    instances:Math.max(1,Number(s.instances)||1),
+    /* 子智能体数量：这位自建子代理的个数（plan.json 规划值的上限） */
+    subagents:Math.max(1,Math.min(64,Number(s.subagents)||20)),
+    /* 常驻会话：进程不退出，任务书走 stdin，能在同一次运行里连续问答 */
+    session:(s.session==='interactive'?'interactive':''),
+    /* 只有界面没有命令行时，靠这个定位窗口（进程名或 PID） */
+    gui_process:(s.gui_process||'').trim(),
+    gui_index:(function(){ const v=String(s.gui_index==null?'':s.gui_index).trim(); if(!v||v==='0') return 0; return /^\d+$/.test(v)?Number(v):v; })(),
+    open_cmd:(s.open_cmd||'').trim()
+  };
+  if((s.gui_title||'').trim()) o.gui_title=String(s.gui_title).trim();
+  if((s.inject_send||'').trim()) o.inject_send=String(s.inject_send).trim();
+  if(s.gui_new_task!==undefined && String(s.gui_new_task).trim()!=='') o.gui_new_task=String(s.gui_new_task).trim();
+  if(s.gui_model_button!==undefined && String(s.gui_model_button).trim()!=='') o.gui_model_button=String(s.gui_model_button).trim();
+  if(s.gui_send_button!==undefined && String(s.gui_send_button).trim()!=='') o.gui_send_button=String(s.gui_send_button).trim();
+  if(s.gui_permission!==undefined && String(s.gui_permission).trim()!=='') o.gui_permission=String(s.gui_permission).trim();
+  if(Number(s.gui_cdp_port)>0) o.gui_cdp_port=Number(s.gui_cdp_port);
+  o.swap_models=ml.slice(1);
+  if(String(s.model_intensity||'').trim()) o.model_intensity=String(s.model_intensity).trim();
+  if(String(s.custom_prompt||'').trim()) o.custom_prompt=String(s.custom_prompt).trim();
+  return o;
+}
+function buildConfig(){
+  const dir=($('projectDir').value||'').trim().replace(/[\\/]+$/,'');
+  const relayDir=dir ? dir+'\\relay' : ($('handoffDir').value||'').trim();
+  const outDir2=dir ? dir+'\\output' : (($('outputDir')||{}).value||'').trim();
+  const p=buildPlan();
+  const lanes={};
+  LANES.forEach(function(l){
+    const arr = S.lanes[l].filter(function(s){ return s.on && s.agentId; });
+    lanes[l]=arr.map(function(s,i){ return slotPayload(l,s,i); });
+  });
+  const sp=selectedSkillPayload();
+  const agents=Object.keys(p.byAgent).map(function(id){
+    const r=p.byAgent[id];
+    return {agentId:id, agentName:r.agentName, kind:r.kind, headless:r.headless,
+            roles:r.roles, parallel_tasks:r.parallel_tasks,
+            tasks:r.tasks.map(function(t){ return {lane:t.lane, seq:t.seq, subtask:t.subtask, instances:t.instances}; })};
+  });
+  const cfg={
+    version:'3.0',
+    schema:'relay',
+    mode:'lanes',
+    generated_at:new Date().toISOString(),
+    project_dir:dir,
+    task:{ title:$('taskTitle').value.trim(), due:$('taskDue').value.trim(), goal:$('taskGoal').value.trim() },
+    lanes:lanes,
+    agents:agents,
+    self:{
+      agentId:'workbuddy-self', agentName:'WorkBuddy',
+      heartbeat_min:Number($('selfBeat').value)||10
+    },
+    skills:{
+      root:SK.root,
+      selected_categories: sp.selected_categories,
+      explicit_skills: sp.explicit,
+      resolved_skills: sp.resolved_skills,
+      dedup: sp.dedup,
+      policy:'auto-pick',
+      dedup_rule:'cross-category duplicates collapse to one entry; use it once'
+    },
+    handoff:{
+      dir: relayDir,
+      limit_action:$('limitAction').value,
+      retry:Number($('retry').value)||0,
+      max_consecutive_skip:Number($('maxSkip').value)||3
+    },
+    /* v3.8：接力时机 + 子智能体/技能纪律 + 监控方式 */
+    relay:{
+      until_exhausted:$('exhaustRule').value!=='0',
+      resume_max:Number($('resumeMax').value)||0,
+      min_subagents:Number($('minSubagents').value)||0,
+      min_skills:Number($('minSkills').value)||0
+    },
+    night:{ enabled:true, keep_awake:false, max_ask:3 },
+    watch:{
+      stall_min:Number($('stallMin').value)||0,
+      receipt_wait_min:240
+    },
+    /* 产出目录：智能体的产物与总报告写这里，与 relay\（指令）分开 */
+    output_dir: outDir2,
+    /* 界面显示：所有用到的智能体软件都要开界面给用户看（命令行位=实况窗口） */
+    show_windows: $('showWindows').value !== '0',
+    fault:{
+      skip_empty:true,
+      empty_policy:$('emptyPolicy').value,
+      relay:$('faultRelay').value,
+      parallel:$('parallelPolicy').value,
+      max_parallel:Number($('maxParallel').value)||6
+    }
+  };
+  return cfg;
+}
+function validate(){
+  const errs=[];
+  if(!($('projectDir').value||'').trim()) errs.push('还没填任务项目目录（产出和交接文件都写这里）');
+  if(!$('taskGoal').value.trim()) errs.push('总任务目标是空的，智能体接棒后无从下手');
+  let active=0;
+  S.lanes.relay.forEach(function(s,i){
+    if(!s.on) return;
+    if(!s.agentId){ errs.push(LANE_META.relay.label+'第 '+(i+1)+' 位是「参与」状态但没选智能体（不想用它就关掉开关）'); return; }
+    active++;
+  });
+  if(!active) errs.push('接力链里一个智能体都没选，没活可干');
+  /* 换模型候选：只查「不能是空字符串」，模型名格式不校验 */
+  S.lanes.relay.forEach(function(s,i){
+    if(!s.on) return;
+    const arr=Array.isArray(s.swap_models)?s.swap_models:[];
+    if(arr.some(function(m){ return !String(m==null?'':m).trim(); }))
+      errs.push(LANE_META.relay.label+'第 '+(i+1)+' 位的模型列表里有空的模型名（补上名字或删掉这一项）');
+  });
+  if(S.skills.selected.size===0) errs.push('技能池一个分类都没选（若确实不需要技能，可先选「其他」占位）');
+  return errs;
+}
+/* v3.8.2 已适配「界面自动操作」（新建任务/选模型/粘贴/点发送，用界面自动化读控件，不用截图）的桌面软件。
+   名单要与执行器 orchestrator.js 的 GUI_PRESETS 保持一致。 */
+var AUTO_GUI_NAMES=['MiniMax Code'];
+function isAutoGui(n){ return AUTO_GUI_NAMES.indexOf(String(n||'').trim())>=0; }
+
+function toolDir(){
+  try{
+    if(location.protocol==='file:'){
+      let p=decodeURIComponent(location.pathname||'').replace(/^\//,'').replace(/\//g,'\\');
+      return p.replace(/\\[^\\]*$/,'');
+    }
+  }catch(e){}
+  return '';
+}
+function orderText(cfg){
+  const L=[];
+  const TD=toolDir()||'<工具目录：放 orchestrator.js 的那个文件夹>';
+  const PD=cfg.project_dir||'<项目目录>';
+    const HD=(cfg.handoff&&cfg.handoff.dir)||(PD+'\\relay');
+    const OD=(cfg.output_dir)||(PD+'\\output');
+  const CSP=HD+'\\relay-config.json';
+  const RUN='node "'+TD+'\\orchestrator.js" --config "'+CSP+'"';
+  const ex=cfg.skills.explicit_skills||{};
+  const exKeys=Object.keys(ex);
+  const res=cfg.skills.resolved_skills||[];
+  const dd=cfg.skills.dedup||{};
+
+  L.push('# 跨智能体执行指令 · 接力链 + 进程监控');
+  L.push('');
+  L.push('> 这是执行规矩的原文（点「看规矩」预览的就是它），写给参与接力的智能体看。');
+  L.push('> 各接力位的任务书由执行器进程自动生成并注入（relay\\prompt-*.md / relay\\takeover-*.txt），不需要手工把本文件粘给谁。');
+  L.push('');
+
+  /* ---------- 0. 铁律 ---------- */
+  L.push('## 0. 三条铁律（违反即失败）');
+  L.push('');
+  L.push('1. **不许替别的位置干活。** 调度、启动、监控全部由执行器进程承担；每个位置只干自己这一棒，产出是本棒的交付物与交接，不是替别人把活干了。');
+  L.push('2. **每一棒都要真的干活。** 回执与 handoff 里没有产物清单、没有可交付文件，就是失败信号。');
+  L.push('3. **只通过文件交换信息。** 不许靠"记得"，也不许靠猜。任何交接、任何计划、任何修复，都要落到 `'+HD+'`（指令目录）里的文件，下一位必须能从文件重建上下文。');
+  L.push('');
+
+  /* ---------- 1. 项目目录 ---------- */
+  L.push('## 1. 两个目录（别搞混）');
+  L.push('');
+  L.push('指令与协调目录：'+HD+' —— 配置、任务书、交接、看板、回执、流水都在这。');
+  L.push('产出目录：'+OD+' —— **所有产出与总报告写这里**，不要写到桌面或别的盘。目录不存在就先建。');
+  L.push('');
+  L.push('动手前先扫一遍两个目录：上一位可能已经写好了交接（relay\\handoff-*.md）与产物（output\\）。');
+  L.push('');
+
+  /* ---------- 2. 总任务 ---------- */
+  L.push('## 2. 总任务与验收');
+  L.push('');
+  L.push('- 标题：'+(cfg.task.title||'（未命名）'));
+  if(cfg.task.due) L.push('- 时间盒：'+cfg.task.due);
+  L.push('- 目标：'+(cfg.task.goal||'（未填写）'));
+  L.push('- 验收：最终要有 `total-summary.md`（收尾整合件），且每个位置的 `handoff-*.md` 里「已完成 / 未完成 / 下一步」三栏都有内容。');
+  L.push('');
+
+  /* ---------- 3. 分工 ---------- */
+  L.push('## 3. 谁干什么');
+  L.push('');
+  L.push('**一条接力链 + 进程监控**：接力链严格串行接力；盯进度/判卡死/判额度/换模型/续跑，全部由后台监控进程（`--watch`）零 token 完成。');
+  L.push('');
+  L.push('## 执行逻辑（铁律，违反即事故）');
+  L.push('1. **启动**：执行器自己按顺序逐位拉起，不需要先启动任何额外的监控程序。一键开跑（`relay\\一键开跑.bat` 或 `--yes`）会自动带上后台监控进程（`relay\\watch-daemon.json` 出现心跳即表示它已在守望）。');
+  L.push('2. **执行链严格串行**：按 r01 → r02 → r03 … 顺序接力，**前一位停止（额度/积分用尽 / 失败 / 它报告总任务已完成）后才启动下一位**。绝不是一次性把所有执行链软件都打开。前一位没做完的活，下一位读它的交接（handoff-*.md）接着干——一个干不完的活下一个接着干，不用同时干。');
+  L.push('3. **接力只在额度耗尽时发生（v3.8）**：一位「做完分到的一小块」不算停——只有它的额度/积分用光，或总任务全部完成，才可以交棒。执行器按回执里的 `quota_exhausted` / `task_complete` 判定：没耗尽就停 → **同一位接着干**（最多续跑 N 次，见 monitor-rules.json），不换下一位；总任务完成 → 整条链收工。不要因为某位「说做完了」就手动去起下一位。');
+  L.push('4. **人工位/界面位会暂停整条链**：轮到界面位时，执行器打开软件、备好接管话术后就停下来等人工完成；它写了回执后程序监控会自动续跑（或确认它干完后跑 `--continue`），下一位才开始。');
+  L.push('5. **监控全部由进程做（零 token）**：盯进度、判卡死、判额度、换模型、续跑，都由执行器的程序监控（`--watch`，规则见 `relay\\monitor-rules.json`，一键启动 `relay\\启动程序监控.bat`）完成——它不烧任何模型额度，也不会中途自己停。`relay\\hands-required.md` 出现新条目（打开软件、新建任务、选模型、整段粘贴指令、点发送）时，由程序监控的动手层或人工照做。');
+  L.push('6. **子智能体是位内的事，但必须有**：每个执行位开工第一件事是建多个子智能体一起干（至少 '+((cfg.relay&&cfg.relay.min_subagents)||3)+' 个），**其中至少 1 个是「校验型」**（校对核验、交叉复查，只出检查结论不写正文），其余执行型分工；由该位自己拆分、派发、汇总，不影响接力链的串行。建不了就在回执里如实写，不许假装建过。');
+  L.push('7. **只有一条接力链**：本平台只有「接力链 + 进程监控」。不要安排别的位置，不要并行开多个接力链软件。');
+  L.push('8. **换模型候选（用户授权）**：某个接力位填了「换模型候选」时，该位失败 / 卡死 / 额度用尽，执行器**先按候选顺序换模型重跑同一位**（同一份未完成的活），**候选都试过还不行，才交给下一位**；该位没填候选就直接交给下一位。候选名单见下面「换模型候选」小节。');
+  L.push('9. **必须用技能（v3.8）**：执行器已按总目标 + 本棒范围把匹配到的技能（名字 + SKILL.md 绝对路径）写进每份任务书；每位至少用 '+((cfg.relay&&cfg.relay.min_skills)||1)+' 个，打开 SKILL.md 照做，并在回执 `skills_used` 里如实列出。');
+  L.push('');
+  L.push('| 位置 | 智能体 | 模型 | 使用强度 | 职责 | 每个模型额度上限 | 启动方式 |');
+  L.push('|---|---|---|---|---|---|---|');
+  if(!cfg.lanes.relay.length) L.push('| （接力链空） | | | | | | |');
+  cfg.lanes.relay.forEach(function(c){
+    L.push('| r'+String(c.slot).padStart(2,'0')+' | '+c.agentName+' | '+(c.model||'软件默认')+' | '+
+           (c.model_intensity||'默认')+' | '+
+           ((c.subtask? '从这入手：'+c.subtask : '接上一棒继续总任务')).replace(/\|/g,'／')+' | '+
+           (c.budget==null?'不限':(c.budget+' '+c.unit))+' | `'+(c.launch||'人工打开')+'` |');
+  });
+  L.push('');
+  /* 模型使用强度（v3.13）：只对写了档位的位生效 */
+  const ints=(cfg.lanes.relay||[]).filter(function(c){ return String(c.model_intensity||'').trim(); });
+  if(ints.length){
+    L.push('**模型使用强度（v3.13）**：位上写了强度档位的，选模型 / 注入指令时要同步在软件里设置对应的模型使用强度（Low / Medium / High / XHigh / HighExtra / Max，中文 低 / 中 / 高 / 较高 / 极致 / 极高 / 最高 同义）。该软件的强度菜单没有这一档时**就近降档**（如 XHigh → High）。写「默认」的位不设置，用软件自己的默认强度。');
+    ints.forEach(function(x){
+      L.push('- r'+String(x.slot).padStart(2,'0')+'（'+x.agentName+'）：模型使用强度 = '+x.model_intensity);
+    });
+    L.push('');
+  }
+  /* 换模型候选（接力链） */
+  const swaps=(cfg.lanes.relay||[]).map(function(c){ return {k:'r'+String(c.slot).padStart(2,'0'), c:c}; })
+    .filter(function(x){ return (x.c.swap_models||[]).length; });
+  if(swaps.length){
+    L.push('**换模型候选（填了＝失败/额度用尽时先按顺序换模型重跑同一位；没填＝直接启用下一个软件）**：');
+    swaps.forEach(function(x){
+      L.push('- '+x.k+'（'+x.c.agentName+'）：依次试 '+x.c.swap_models.join(' → ')+'；都试过还不行才启用下一个软件。');
+    });
+    L.push('');
+  }
+  const multi=cfg.agents.filter(function(a){ return a.parallel_tasks>1; });
+  if(multi.length){
+    L.push('**同一智能体占多个位置 → 必须真的并行开多个任务**，不许排队做完一个再做一个：');
+    multi.forEach(function(a){
+      L.push('- '+a.agentName+'（'+a.roles.join(' / ')+'）：开 '+a.parallel_tasks+' 个任务');
+      a.tasks.forEach(function(t){ L.push('    - '+t.lane+' #'+t.seq+'：'+(t.subtask||'（接续总任务）')); });
+    });
+    L.push('');
+  }
+
+  /* ---------- 4. 信息互通 ---------- */
+  L.push('## 4. 信息互通：谁写、谁读（这是整套机制的核心）');
+  L.push('');
+  L.push('下面这些文件就是"交换任务信息"的唯一通道。**每个人干活前先读，干完立刻写。**');
+  L.push('');
+  L.push('| 文件 | 谁写 | 谁读 | 里面必须有什么 |');
+  L.push('|---|---|---|---|');
+  L.push('| `inbox/<位置>.jsonl` | 每个位置自己 | 执行器 + 程序监控 | **回执**：一行一个 JSON，`done` / `ask` / `escalation`（见 4.1，这份比 handoff 更要紧） |');
+  L.push('| `board.md` | 所有人（只追加「## 交接留言」以下） | 所有人，**每次开工第一件事** | 上半是机器维护的位置状态表；下半是你的留言：我做了什么、卡在哪、下一位要接手什么 |');
+  L.push('| `handoff-<位置>.md` | 每个位置自己 | 下一位 | 已完成 / 未完成 / 下一步 / 踩过的坑 / 产物清单（带路径）+「## 资源与产出」四个数 |');
+  L.push('| `checkpoint.json` | 执行器 | 程序监控、`--status` | 每位状态、额度估算、已用时间 |');
+  L.push('| `plan.json` | 人工（或第一位按分工写） | 执行器、每位智能体 | 每位派几个子代理、谁负责哪一段 |');
+  L.push('| `repair.json` | 人工 | 执行器 | 启动命令的正确写法（软件打不开时写这里） |');
+  L.push('| `next-step.md` | 执行器 | 人 | 下一步该敲哪条命令 |');
+  L.push('| `total-summary.md` | 收尾时人工整合 | 人 | 整合后的最终结论，不是各段摘要的拼接；含「## 用量与产出」一节 |');
+  L.push('| `skills-index.md` | 执行器 | 所有人 | 技能名 · 分类 · `SKILL.md` 绝对路径，现查现用（第 9 节） |');
+  L.push('| `usage-report.md` | 执行器 | 人 | 每个位置消耗的 token / 积分 / 时长 / 干完的活（第 8 节） |');
+  L.push('');
+  L.push('**写 handoff 的硬要求**：');
+  L.push('- 「产物」必须写**绝对路径**，不写"已完成报告"这种没用的描述。');
+  L.push('- 「下一步」必须写成**下一位照着就能动手**的动作，不写"继续完善"。');
+  L.push('- 「踩过的坑」必须写**试过什么、为什么不行**，避免下一位重犯。');
+  L.push('- 末尾必须有「## 资源与产出」四个数（第 8 节格式），漏写就会被列进 `usage-report.md` 的缺口清单。');
+  L.push('');
+  L.push('**读 board 的硬要求**：开工前先扫一遍 `board.md` 的「交接留言」，知道自己接的是谁的手、他留下了什么没做完。');
+  L.push('');
+  L.push('### 4.1 回执（`inbox/<位置>.jsonl`）：成不成就看这一行');
+  L.push('');
+  L.push('执行器**不看你的终端输出**——对话型软件的输出是彩色渲染过的，读不可靠。它只看回执。');
+  L.push('');
+  L.push('一行一个 JSON，**追加到文件末尾**，不要重写整个文件：');
+  L.push('');
+  L.push('```json');
+  L.push('{"type":"done","outcome":"succeeded","summary":"干了什么。发现了什么。还剩什么。","files":["产物.md"]}');
+  L.push('{"type":"ask","question":"口径按哪一年算？","options":["2024","2025"]}');
+  L.push('{"type":"escalation","reason":"要对外发布，必须人确认"}');
+  L.push('```');
+  L.push('');
+  L.push('- **`succeeded` 与 `failed` 的区别要拿准**：活干完了但结论不好（发现方案有硬伤、数据对不上），照样写 `succeeded`，把问题写进 `summary`；`failed` 只表示**你没能干完**（没权限、环境坏了）。写错会让执行器把"有价值的负面结论"当成"任务失败"重跑一遍，白烧额度。');
+  L.push('- 写 `ask` 就**停下**，别再自己猜。答复回来后执行器会用新指令把你重新拉起来，任务书里会多出一节「协调者对上次提问的答复」。');
+  L.push('- 写完就收工：不开新活，不 sleep 轮询，不反复读 inbox。');
+  L.push('');
+
+  /* ---------- 5. 进程监控 ---------- */
+  L.push('## 5. 进程监控（`--watch`，唯一监控方式）');
+  L.push('');
+  L.push('监控全部由执行器自带的进程监控在后台完成，不占用任何模型额度：');
+  L.push('1. **盯**：轮询 `checkpoint.json`、回执与各软件进程，判进度、额度、卡死（连续 N 个检查点无变化即卡死）。');
+  L.push('2. **续**：接力位没耗尽就停 → 同一位续跑；`ask` → 夜间模式自动答复；人工位完成 → 自动 `--continue`。');
+  L.push('3. **换**：失败/达限的位按 `swap_models` 候选顺序换模型重跑，候选用尽才换下一位。');
+  L.push('4. **动手**：桌面软件注不进去时，执行「打开软件 → 新建任务 → 选模型 → 粘贴 `takeover-<位置>.txt` → 点发送」（规则见 `relay\\monitor-rules.json`；确实需要人来做的写进 `relay\\hands-required.md`）。');
+  L.push('');
+  L.push('一键启动：`relay\\启动程序监控.bat`；跑执行链时用 `relay\\一键开跑.bat`，会自动带上监控进程，不必另启。');
+  L.push('');
+
+  /* ---------- 6. 自驱动 ---------- */
+  L.push('## 6. 让链自己往下走（关键：不靠模型自觉）');
+  L.push('');
+  L.push('每份任务书的末尾都写死了一条命令。**位上的智能体干完活，最后一步就是执行它**，于是下一位被拉起来，不需要谁去催。');
+  L.push('');
+  L.push('| 命令 | 作用 |');
+  L.push('|---|---|');
+  L.push('| `'+RUN+' --driver` | 只预生成看板 `board.md` / `next-step.md` / `checkpoint.json` 与监控规则 `monitor-rules.json`，不启动任何智能体。**第一步总是它。** |');
+  L.push('| `'+RUN+' --step` | 跑下一位就退出，并写好"下一步命令"。 |');
+  L.push('| `'+RUN+' --continue` | 按 `checkpoint.json` 的断点续跑，跳过已完成的位。中途中断后用这个。 |');
+  L.push('| `'+RUN+' --status` | 只打印进度摘要，不动任何东西。随时可敲。 |');
+  L.push('| `'+RUN+' --slot N` | 指定跑第 N 位（修复完某一位后单独重试）。 |');
+  L.push('');
+  L.push('**推荐的起手式**（人敲一次，之后自动往下走）：');
+  L.push('```');
+  L.push('cd /d "'+TD+'"');
+  L.push(RUN+' --driver');
+  L.push(RUN+' --yes');
+  L.push('```');
+  L.push('');
+
+  /* ---------- 7. 判读 ---------- */
+  L.push('## 7. 每一步怎么判读（执行器自动做，人工抽查）');
+  L.push('');
+  L.push('每跑完一位，执行器自动核对三件事：');
+  L.push('1. **外部进程真的拉起过** —— 没拉起说明这一位没真正跑，按启动失败修复流程处理；');
+  L.push('2. **`handoff-<位置>.md` 四栏齐全** —— 只写"已完成"、没有"下一步"的，打回重写；');
+  L.push('3. **`board.md` 的留言接上前一位** —— 完全没提到前一位留的坑，说明它没读看板。');
+  L.push('');
+  L.push('人工只需要在关键节点抽查 `--status`、看板与产出目录。');
+  L.push('');
+
+  /* ---------- 8. 用量与产出总表 ---------- */
+  L.push('## 8. 用量总表（交付物的一部分，不是可选项）');
+  L.push('');
+  L.push('跑完后执行器会在项目目录生成 `usage-report.md`（逐个位置的明细）。收尾时人工做两件事：');
+  L.push('');
+  L.push('1. **核对**：逐行看，把 `token` / `积分` 列的缺口补齐或标注「未提供」。');
+  L.push('   **不许自己编数字**——估不出来就写「未提供」，并在 `board.md` 里点出是哪一位没报。');
+  L.push('2. **汇总进 `total-summary.md` 的「## 用量与产出」一节**，表格照这个格式：');
+  L.push('');
+  L.push('| 位置 | 智能体 | 模型 | token 消耗 | 积分消耗 | 执行时长 | 完成的任务 |');
+  L.push('|---|---|---|---|---|---|---|');
+  L.push('| r01 | Claude Code | 软件默认 | 128,400 | 未提供 | 42 分钟 | 第三章数据补齐（ch3.md） |');
+  L.push('');
+  L.push('**硬规矩**：');
+  L.push('- **每个上过场的位置都要有一行**。');
+  L.push('- 「完成的任务」写**具体产物**（文件名 / 章节 / 表名），不写"参与了 XX""协助推进"。');
+  L.push('- 末尾必须有合计行：总 token、总时长。');
+  L.push('- 谁没提供数字就写「未提供」，**不要填 0**（0 和"没说"是两件事）。');
+  L.push('');
+  L.push('为什么这么较真：这几个数是"要不要继续用这个软件、下次给它多少额度"的唯一依据，');
+  L.push('糊弄一次，下次规划就全靠猜。');
+  L.push('');
+
+  /* ---------- 9. 技能 ---------- */
+  L.push('## 9. 技能池（全体可用）');
+  L.push('');
+  L.push('**这一池是"公共工具间"，不是"分配给谁的私人物品"——接力位、子代理，全都能用，想用就去拿。**');
+  L.push('');
+  L.push('- 根目录：`'+cfg.skills.root+'`');
+  L.push('- 启用分类：'+(cfg.skills.selected_categories.join(', ')||'（空）'));
+  L.push('- **去重后可用技能：'+res.length+' 个**（原始选中 '+(dd.raw||0)+' 条，跨类重复折叠掉 '+(dd.dropped||0)+' 条）');
+  L.push('- 规则：同名技能只算一个，谁先用谁拿走，不必重复加载；「其他」类是兜底池，等于目录内全部技能去重后的合集。');
+  if(exKeys.length){
+    L.push('- 类内限定：');
+    exKeys.forEach(function(k){
+      L.push('  - '+k+'：'+ex[k].slice(0,12).join(' / ')+(ex[k].length>12?(' …等 '+ex[k].length+' 个'):''));
+    });
+  }
+  L.push('');
+  L.push('### 9.1 怎么拿（四步，任何角色都一样）');
+  L.push('');
+  L.push('技能清单已内联在下面 9.3（前 40 个，规划够用，不必再翻别的文件）。执行器跑起来后会另存一份');
+  L.push('完整 **`skills-index.md`**（一行一个技能：技能名　·　分类　·　SKILL.md 绝对路径），需要时再查。拿法：');
+  L.push('');
+  L.push('1. 想清楚自己这一步缺什么能力（写方案？拆任务？画流程图？做数据核对？）');
+  L.push('2. 先在下面 9.3 清单里找；不够再去完整索引搜：`findstr /i "规划 plan 拆解" skills-index.md`');
+  L.push('3. 打开命中的 `SKILL.md`，按里面的流程干活');
+  L.push('4. 在交接摘要的「用到的技能」一栏写明用了哪个、为什么用');
+  L.push('');
+  L.push('**技能是现查现用的**：'+res.length+' 个技能不可能提前都读一遍，只查当前这一步要用的那几个。');
+  L.push('遇到确实没有的能力，正常干、别硬套；在交接摘要里写「无匹配技能」。');
+  L.push('');
+  L.push('### 9.2 各角色典型用法');
+  L.push('');
+  L.push('| 角色 | 常查的技能方向 | 举例 |');
+  L.push('|---|---|---|');
+  L.push('| 接力位 | 本段专业能力（写、算、画、查） | 要写第三章 → 先找「写作 / writing / 报告」类技能，再动手 |');
+  L.push('| 子代理（位内自建） | 子任务对应的窄能力 | 派活时把命中的 `SKILL.md` 路径**直接写进子任务**，别让子代理自己再找一遍 |');
+  L.push('');
+  if(res.length){
+    L.push('### 9.3 技能清单（前 40 个，规划时直接用，不必再翻别的文件）');
+    L.push('');
+    res.slice(0,40).forEach(function(x){ L.push('- '+x.name+(x.dir&&x.dir!==x.name?('  ('+x.dir+')'):'')); });
+    if(res.length>40) L.push('- …另有 '+(res.length-40)+' 个，在执行器生成的 `skills-index.md` 里（需要时再查）');
+    L.push('');
+  }
+
+  /* ---------- 10. 降级 ---------- */
+  L.push('## 10. 出问题怎么办');
+  L.push('');
+  L.push('- 空位置：自动掠过（'+({skip:'静默跳过',warn:'跳过并记告警'})[cfg.fault.empty_policy]+'）');
+  L.push('- 启动失败：执行器先机械修复（补 `node`、查 PATH、换登记的 exe）→ 不行写求援书 `repair-<位置>.md` → 人工换 `launch` 写法 / 改用 exe 全路径 / 改用 GUI 手工接棒，写进 `repair.json` 后重跑');
+  L.push('- 额度耗尽：'+({graceful:'先发停止指令让它写完摘要',kill:'立即终止，由下一位代写摘要',ask:'弹窗问人'})[cfg.handoff.limit_action]);
+  L.push('- 接力位失败：'+({next_slot:'交给下一位接力位',stop:'停下等人处理'})[cfg.fault.relay]);
+  L.push('- 多任务：'+({parallel:'并行开多个进程',serial:'排队串行'})[cfg.fault.parallel]+'，全局并行上限 '+cfg.fault.max_parallel);
+  L.push('- 接力位配了「换模型候选」却仍失败：'+((cfg.lanes.relay||[]).some(function(c){ return (c.swap_models||[]).length; })
+      ? '按候选顺序换模型重跑同一位；候选都试过还不行才交给下一位'
+      : '该位没配候选 → 直接交给下一位'));
+  L.push('- 连续跳过 ≥ '+cfg.handoff.max_consecutive_skip+' 位 → 暂停，写 `ALERT.md` 告警，等人看');
+  L.push('- 界面显示：'+(cfg.show_windows===false
+    ? '本次关了实况窗口（进程在后台跑，日志在 relay\\output-<位>.log）'
+    : '所有用到的软件都要开界面给你看——命令行位会弹「接力 XX」实况窗口滚动显示输出，**别关它**；界面位照接管动作单开真软件窗口')+'');
+  L.push('');
+
+  /* ---------- 11. 禁止 ---------- */
+  L.push('## 11. 明确禁止');
+  L.push('');
+  L.push('- ❌ 调度者自己写正文、自己做子任务（这是最常见、也最致命的跑偏）');
+  L.push('- ❌ 用"我已经启动了"这种话代替真实进程');
+  L.push('- ❌ 复制粘贴各段摘要当整合结论');
+  L.push('- ❌ 把交接文件写到项目目录之外');
+  L.push('- ❌ 跳过 `board.md` 直接开工');
+  L.push('');
+  L.push('---');
+  L.push('');
+  L.push('配置件：`'+CSP+'`　看板：`'+PD+'\\board.md`');
+  return L.join('\n');
+}
+function openDrawer(title,body){ $('drawerTitle').textContent=title; $('drawerBody').textContent=body; $('drawer').classList.add('on'); }
+function closeDrawer(){ $('drawer').classList.remove('on'); }
+function copyDrawer(){
+  const t=$('drawerBody').textContent;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){toast('已复制');},function(){toast('复制失败，请手动选中');});
+  } else {
+    const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('已复制'); }catch(e){ toast('复制失败，请手动选中'); }
+    ta.remove();
+  }
+}
+function validateAndShow(kind){
+  const errs=validate();
+  if(errs.length){ openDrawer('配置还有问题', errs.map(function(e,i){return (i+1)+'. '+e;}).join('\n')); return false; }
+  const cfg=buildConfig();
+  if(kind==='config') openDrawer('config.json · 执行器只认这份', JSON.stringify(cfg,null,2));
+  else openDrawer('完整执行规矩 · 已内联进综合指令的「操作规矩」', orderText(cfg));
+  return true;
+}
+
+/* ---------- 人看的操作手册 ---------- */
+function runbookText(cfg){
+  const TD=toolDir()||'<工具目录>';
+  const PD=cfg.project_dir||'<项目目录>';
+    const HD=(cfg.handoff&&cfg.handoff.dir)||(PD+'\\relay');
+    const OD=(cfg.output_dir)||(PD+'\\output');
+  const CSP=((cfg.handoff&&cfg.handoff.dir)||(PD+'\\relay'))+'\\relay-config.json';
+  const RUN='node "'+TD+'\\orchestrator.js" --config "'+CSP+'"';
+  const first=(cfg.lanes.relay[0]||{}).agentName;
+  const L=[];
+  L.push('# 操作手册 · 三步跑起来');
+  L.push('');
+  L.push('**执行方式**：接力链 + 进程监控（--watch）');
+  L.push('**第一位执行者**：'+(first||'（没选）'));
+  L.push('');
+  L.push('---');
+  L.push('');
+  L.push('## 第 1 步：生成配置（界面已经能直接写）');
+  L.push('');
+  L.push('点界面右下角 **📝 生成配置**，写出 1 个文件并预生成看板与监控规则：');
+  L.push('');
+  L.push('| 文件 | 给谁 |');
+  L.push('|---|---|');
+  L.push('| `relay-config.json` | 执行器（Node 脚本）读的机器配置，**不是给智能体读的** |');
+  L.push('| `board.md` / `next-step.md` / `checkpoint.json` / `monitor-rules.json` | 执行器预生成的看板、下一步与监控规则 |');
+  L.push('');
+  L.push('全部直接落在 `'+HD+'`，不用搬。每位接力软件的任务书由执行器自动生成并注入（`relay\\prompt-*.md`），不必手工粘贴。');
+  L.push('');
+  L.push('## 第 2 步：一键开跑（或单独启动监控）');
+  L.push('');
+  L.push('点 **🚀 一键开跑**（等价于双击 `'+HD+'\\一键开跑.bat`），或命令行：');
+  L.push('```');
+  L.push('cd /d "'+TD+'"');
+  L.push(RUN+' --yes');
+  L.push('```');
+  L.push('');
+  L.push('执行器会严格串行逐位拉起接力软件，并自动带上后台监控进程（--watch）：轮询进度、判额度与卡死、自动续跑/换模型/换下一位。');
+  L.push('已有任务需要续守/恢复监控：双击 `'+HD+'\\启动程序监控.bat`，或点界面 **▶ 开始监控（已有任务续守）**；新任务直接点 **🚀 一键开跑** 即可。');
+  L.push('');
+  L.push('## 第 3 步：看进度与收尾');
+  L.push('');
+  L.push('```');
+  L.push(RUN+' --status     # 随时看进度');
+  L.push(RUN+' --continue   # 中断后从这里接着跑');
+  L.push('```');
+  L.push('');
+  L.push('进度看 `relay\\board.md` / `checkpoint.json` 或命令行 `--status`；桌面位轮到时会生成接管动作单（`takeover-<位置>.txt`），照做即可。');
+  L.push('全部跑完后：`'+OD+'` 里是产物，`'+HD+'\\usage-report.md` 是逐位用量；照它核对缺口、整合 `total-summary.md`。');
+  L.push('');
+  L.push('---');
+  L.push('');
+  L.push('## 出问题怎么查');
+  L.push('');
+  L.push('| 现象 | 先看哪 | 怎么办 |');
+  L.push('|---|---|---|');
+  L.push('| 某位起不来 | `repair-<位置>.md` | 按求援书改命令，写进 `repair.json`，再 `--step` |');
+  L.push('| 不知道跑到哪了 | `--status` / `board.md` | `--status` 看状态表，`board.md` 看留言 |');
+  L.push('| 下一位接不上前一位 | `handoff-*.md` | 缺「下一步」栏，打回重写 |');
+  L.push('| 中断了想接着跑 | `checkpoint.json` | `--continue`，会跳过已完成的位 |');
+  L.push('');
+  L.push('## 两个目录的分工（别搞混）');
+  L.push('');
+  L.push('- `'+HD+'` → 协调文件：配置、任务书、交接、看板、回执、监控规则');
+  L.push('- `'+OD+'` → 所有智能体的产物与总报告');
+  L.push('');
+  return L.join('\n');
+}
+/* ===== 本地服务通道（自动保存材料到项目目录） ===== */
+const LOCAL = { url:'http://127.0.0.1:8777', ok:false, checked:false, root:'', why:'' };
+let FSA_HANDLE = null;        // File System Access 的目录句柄（本会话内复用）
+let LAST_SAVE = null;         // {time, n, dir, via}
+
+function toolDir(){
+  if(LOCAL.root) return LOCAL.root;                       // 由本地服务告诉我们的真实工具目录
+  try{
+    if(location.protocol==='file:'){
+      let p=decodeURIComponent(location.pathname||'').replace(/^\//,'').replace(/\//g,'\\');
+      return p.replace(/\\[^\\]*$/,'');
+    }
+  }catch(e){}
+  return '';
+}
+function localPost(pn, body, ms){
+  return new Promise(function(resolve, reject){
+    const ctl = (typeof AbortController!=='undefined')? new AbortController() : null;
+    const t = setTimeout(function(){ if(ctl) ctl.abort(); reject(new Error('本地服务没响应')); }, ms||6000);
+    fetch(LOCAL.url+pn, {
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=UTF-8'},   // CORS 安全列表内，免预检，file:// 也能发
+      body: JSON.stringify(body||{}),
+      signal: ctl? ctl.signal : undefined
+    }).then(function(r){ return r.json(); })
+      .then(function(j){ clearTimeout(t); resolve(j); })
+      .catch(function(e){ clearTimeout(t); reject(e); });
+  });
+}
+function pingLocal(){
+  return new Promise(function(resolve){
+    const ctl = (typeof AbortController!=='undefined')? new AbortController() : null;
+    const t = setTimeout(function(){ if(ctl) ctl.abort(); resolve(false); }, 1800);
+    fetch(LOCAL.url+'/__ping', { signal: ctl? ctl.signal : undefined })
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        clearTimeout(t);
+        LOCAL.ok = !!(j && j.ok); LOCAL.root = (j && j.root) || ''; LOCAL.version = Number(j && j.version) || 0; LOCAL.checked = true;
+        if(LOCAL.ok){
+          LOCAL.everOk = true;
+          /* 工具重启（本地服务换了启动标识）→ 清掉「配置已生成」状态，回到未生成 */
+          const boot = String((j && j.boot_at) || '');
+          if(boot){
+            let prev = '';
+            try{ prev = sessionStorage.getItem(LS_BOOT) || ''; }catch(e){}
+            if(prev && prev !== boot){
+              genStateClear();
+              if(typeof updateGenBtn === 'function') updateGenBtn();
+            }
+            try{ sessionStorage.setItem(LS_BOOT, boot); }catch(e){}
+          }
+        }
+        resolve(LOCAL.ok);
+      })
+      .catch(function(){ clearTimeout(t); LOCAL.ok=false; LOCAL.checked=true; resolve(false); });
+  }).then(function(v){ renderSaveStat(); return v; });
+}
+function renderSaveStat(){
+  const el=$('saveStat'); if(!el) return;
+  const sb=$('stopBtn'); if(sb) sb.style.display = (LOCAL.ok? '':'none');
+  if(!LOCAL.checked){ el.textContent='自动保存：检测中…'; el.className='stat'; return; }
+  if(LOCAL.ok){
+    el.className='stat okc';
+    el.textContent='自动保存：已连接 · '+(LAST_SAVE
+      ? ('上次写入 '+LAST_SAVE.time+'（'+LAST_SAVE.n+' 个文件）')
+      : '点按钮即写入项目目录');
+  }else{
+    el.className='stat warnc';
+    el.textContent = LOCAL.everOk
+      ? '自动保存：服务已退出（页面关过或闲置过久）—— 双击桌面「跨智能体接力台」重开'
+      : '自动保存：不可用（file:// 打开时浏览器不许写盘）—— 双击桌面「跨智能体接力台」重开';
+  }
+}
+/* 服务是隐藏运行的，没有窗口可关，所以留一个体面的停止入口 */
+async function stopService(){
+  if(!LOCAL.ok){ toast('本地服务本来就没在跑'); return; }
+  if(!confirm('停掉本地服务？\n\n停掉之后页面还能用、材料也还能生成，但不会再自动写进项目目录。\n下次要用，双击桌面「跨智能体接力台」重新启动即可。')) return;
+  try{ await localPost('/__quit', {}, 3000); }catch(e){}
+  LOCAL.ok=false; LOCAL.checked=true;
+  renderSaveStat();
+  toast('本地服务已停止（页面仍可用，只是不再自动保存）');
+}
+/* File System Access：本地服务不在时的备选通道 */
+async function pickDirHandle(){
+  if(!window.showDirectoryPicker) return null;
+  if(FSA_HANDLE){
+    try{
+      let p = await FSA_HANDLE.queryPermission({mode:'readwrite'});
+      if(p==='prompt') p = await FSA_HANDLE.requestPermission({mode:'readwrite'});
+      if(p==='granted') return FSA_HANDLE;
+    }catch(e){}
+  }
+  try{ FSA_HANDLE = await window.showDirectoryPicker({ id:'relay-project', mode:'readwrite' }); }
+  catch(e){ return null; }
+  return FSA_HANDLE;
+}
+function downloadText(name, text, mime){
+  const b=new Blob([text],{type:(mime||'text/plain')+';charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(b); a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1200);
+}
+/* 把一组材料写进指令目录 relay\（本地服务 -> 目录句柄 -> 退回下载）。
+   v3.5：材料统一写 relay\，与执行器的交接目录一致——以前写项目根、
+   手工接棒的人按 brief 找配置就扑空（实测踩过）。 */
+async function writeMaterials(files, cfgDir){
+  const proj=($('projectDir').value||'').trim().replace(/[\\/]+$/,'');
+  const dir=(cfgDir||'').trim().replace(/[\\/]+$/,'') || (proj? proj+'\\relay':'');
+  if(!dir) return {ok:false, via:'none', error:'还没填「任务项目目录」'};
+  if(!LOCAL.checked) await pingLocal();          // 开机探活还没回来时，先等它一下，别误判成"没服务"
+  if(LOCAL.ok){
+    try{
+      const r = await localPost('/__save', {dir:dir, files:files});
+      if(r && r.ok) return {ok:true, via:'local', dir:r.dir, names:(r.written||[]).map(function(x){return x.name;})};
+      return {ok:false, via:'local', error:(r&&r.error)||'写入失败'};
+    }catch(e){ LOCAL.ok=false; renderSaveStat(); }
+  }
+  const h = await pickDirHandle();
+  if(h){
+    try{
+      let target=h;
+      try{ target = await h.getFileHandle('relay',{create:true}); }catch(e){}
+      for(let i=0;i<files.length;i++){
+        const fh = await target.getFileHandle(files[i].name, {create:true});
+        const w = await fh.createWritable();
+        await w.write(files[i].content); await w.close();
+      }
+      return {ok:true, via:'fsa', dir:h.name+'\\relay', names:files.map(function(f){return f.name;})};
+    }catch(e){ /* 落到下载 */ }
+  }
+  files.forEach(function(f){ downloadText(f.name, f.content, f.mime||'text/plain'); });
+  return {ok:false, via:'download', names:files.map(function(f){return f.name;}),
+          error:'浏览器不允许网页直接写盘，已改成下载，请手动放进项目目录'};
+}
+/* 生成"整套材料"：执行器读的、智能体读的、人读的、接棒的人读的 */
+/* ===== 技能索引（页面也会写一份，省得"生成了文件但里面没有 skills-index.md"）===== */
+function skillsIndexText(cfg){
+  const root=winPath(cfg.skills&&cfg.skills.root);
+  const res=(cfg.skills&&cfg.skills.resolved_skills)||[];
+  const idxPath=winPath(((cfg.handoff&&cfg.handoff.dir)||(cfg.project_dir||'')+'\\relay')+'\\skills-index.md');
+  const d=new Date(), p=function(n){ return (n<10?'0':'')+n; };
+  const ts=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+  const L=[];
+  L.push('# 技能索引（换人也能用）');
+  L.push('');
+  L.push('- 生成时间：'+ts);
+  L.push('- 技能根目录：`'+(root||'（未配置）')+'`');
+  const cats0=((cfg.skills&&cfg.skills.selected_categories)||[]);
+  L.push(res.length
+    ? ('- 本轮可用：**'+res.length+'** 个（已跨类去重）')
+    : ('- 本轮：按分类自取（界面没限定到具体技能）→ '+(cats0.join(', ')||'（一个分类都没选）')));
+  L.push('- 谁都能用：接力位 / 子代理，按需现查现用，不预分配给某一位');
+  L.push('');
+  L.push('## 怎么用这个文件');
+  L.push('');
+  L.push('1. **先想需要什么能力**：规划/任务拆解、检索、写作、制图、表格、审稿校验、复盘总结……');
+  L.push('2. **在里面搜关键词**，例如：');
+  L.push('   ```');
+  L.push('   findstr /i "规划 拆解 plan" "'+idxPath+'"');
+  L.push('   ```');
+  L.push('3. 拿到 `SKILL.md` 的**绝对路径**，打开它，按它写的流程做——不要凭记忆假装用了技能。');
+  L.push('4. 用了哪些技能，写进交接摘要的「用到的技能」一栏（下一个接棒的人会看到）。');
+  L.push('');
+  L.push('> 规划与复盘同样要用技能：任务拆解、看板/状态表设计、风险清单、总结复盘，通常都有现成的。');
+  L.push('');
+  if(res.length){
+    L.push('## 清单（技能名 · 来源分类 · SKILL.md 绝对路径）');
+    L.push('');
+    res.forEach(function(x){
+      const dir=x.dir||x.name;
+      const fp=root? (root+'\\'+dir+'\\SKILL.md') : ('<技能根目录>\\'+dir+'\\SKILL.md');
+      const cats=(x.from||[]).join(',');
+      L.push('- '+x.name+(cats?('  ·  '+cats):'')+'  ·  `'+fp+'`');
+    });
+  }else{
+    L.push('## 清单');
+    L.push('');
+    L.push('界面里没有限定到具体技能，按分类自取：');
+    L.push('');
+    L.push('- 允许的分类：'+(((cfg.skills&&cfg.skills.selected_categories)||[]).join(', ')||'（未选）'));
+    L.push('- 拿不准就自己在根目录里找：`dir /b "'+(root||'.')+'"`');
+  }
+  L.push('');
+  return L.join('\n');
+}
+
+/* ===== 通用小工具（指令预览、软件名/任务名、路径） ===== */
+function keyOf(lane, i){                       // 与执行器一致：r01 / r02…
+  const p = (lane === 'relay') ? 'r' : 'g';
+  return p + ('0' + (i + 1)).slice(-2);
+}
+function winPath(p){ return String(p || '').replace(/\//g, '\\').replace(/\\{2,}/g, '\\'); }
+function softName(slot){
+  return (slot && String(slot.agentName || '').trim()) || '（未命名软件）';
+}
+function taskNameOf(slot, cfg){
+  const cut = function(s){ const a = Array.from(s); return a.length > 40 ? a.slice(0, 40).join('') + '…' : s; };
+  const sub = String((slot && slot.subtask) || '').trim().replace(/\s+/g, ' ');
+  if(sub) return cut(sub);
+  const title = String((cfg.task && cfg.task.title) || '').trim().replace(/\s+/g, ' ');
+  return title ? cut(title) : '总任务';
+}
+
+function relayPromptPreview(cfg, idx){
+  const relays = (cfg.lanes && cfg.lanes.relay) || [];
+  const sl = relays[idx];
+  if(!sl) return '';
+  const key = keyOf('relay', idx);
+  const PD = winPath(cfg.project_dir) || '<项目目录>';
+  const RD = winPath((cfg.handoff && cfg.handoff.dir) || (PD + '\\relay'));
+  const OD = winPath(cfg.output_dir || (PD + '\\output'));
+  const rcptPath = RD + '\\inbox\\' + key + '.jsonl';
+  const skIdx = RD + '\\skills-index.md';
+  const skRoot = (cfg.skills && cfg.skills.root) ? winPath(cfg.skills.root) : '各自内置目录';
+  const skCats = (cfg.skills && cfg.skills.selected_categories) || [];
+  const skRes = (cfg.skills && cfg.skills.resolved_skills) || [];
+  const minSub = (cfg.relay && cfg.relay.min_subagents) || 3;
+  const minSk = (cfg.relay && cfg.relay.min_skills) || 1;
+  const L = [];
+  L.push('【你的身份】位置 `' + key + '` · 智能体「' + softName(sl) + '」 · 当前任务名「' + taskNameOf(sl, cfg) + '」');
+  L.push('【目录位置】产出目录：' + OD + ' ｜ 指令目录：' + RD);
+  L.push('【完成回执】完成后往 `' + rcptPath + '` 末尾追加一行 JSON：');
+  L.push('{"type":"done","outcome":"succeeded","summary":"干了什么/发现了什么/还剩什么","files":[],"quota_exhausted":false,"task_complete":false,"skills_used":[],"subagents":[]}');
+  L.push('');
+  if(idx > 0){
+    const prev = relays[idx - 1];
+    const prevKey = keyOf('relay', idx - 1);
+    L.push('接管智能体「' + softName(prev) + '」的「' + taskNameOf(prev, cfg) + '」任务。');
+    L.push('');
+    L.push('总任务（每次接管都复述一遍）：');
+    L.push('- 标题：' + ((cfg.task && cfg.task.title) || '（未命名）'));
+    L.push('- 目标与验收：' + ((cfg.task && cfg.task.goal) || '（未填写）'));
+    L.push('');
+    L.push('开工前必读清单：');
+    L.push('1. ' + RD + '\\task-source.md（总任务原文）');
+    L.push('2. ' + RD + '\\handoff-' + prevKey + '.md（上一棒交接）');
+    L.push('3. ' + RD + '\\output-' + prevKey + '.log（上一棒全部执行过程）');
+    L.push('4. ' + OD + ' 里已写好的文件（不要重做或推翻）');
+    L.push('5. ' + RD + '\\board.md（全链进度白板）');
+    if(sl.subtask || sl.deliverable){
+      L.push('');
+      L.push('【本棒新增子任务（在接管上一棒基础上合并完成）】');
+      if(sl.subtask) L.push('- 新增子任务：' + sl.subtask);
+      if(sl.deliverable) L.push('- 本轮应产出：' + sl.deliverable);
+    }
+  }else{
+    L.push('你是接力链第一棒，请按总任务要求开工：');
+    L.push('- 标题：' + ((cfg.task && cfg.task.title) || '（未命名）'));
+    L.push('- 目标与验收：' + ((cfg.task && cfg.task.goal) || '（未填写）'));
+    if(sl.subtask) L.push('- 本棒范围：' + sl.subtask);
+    if(sl.deliverable) L.push('- 本轮应产出：' + sl.deliverable);
+  }
+  L.push('');
+  const modelOrder = [].concat(sl.model ? [sl.model] : [], sl.swap_models || []);
+  L.push(modelOrder.length
+    ? ('模型顺序：先用 `' + modelOrder[0] + '`' + (modelOrder.length > 1 ? ('；失败 / 额度用尽后依次切换 ' + modelOrder.slice(1).join(' → ') + '（同一位续跑，全试过再交下一软件）') : '') + '。')
+    : '模型要求：使用软件默认模型即可。');
+  L.push('');
+  L.push('三条干活规矩：');
+  L.push('1. 额度/积分用光（或达到设定上限）即停止并交棒；总任务全部完成并通过验收才收工。');
+  L.push('2. 开工先建子智能体：至少 ' + minSub + ' 个（含至少 1 个校验型）。');
+  L.push('3. 必须用技能（至少 ' + minSk + ' 个），先打开对应 SKILL.md 照做并在 skills_used 如实填写：');
+  L.push('   - 技能查找：索引 `' + skIdx + '` ｜ 技能目录 `' + skRoot + '`' + (skCats.length ? (' ｜ 分类：' + skCats.join('、')) : ''));
+  if(skRes.length){
+    const topSk = skRes.slice(0, 4).map(function(x){
+      const fp = (cfg.skills && cfg.skills.root) ? (skRoot + '\\' + (x.dir || x.name) + '\\SKILL.md') : ((x.dir || x.name) + '\\SKILL.md');
+      return x.name + '(`' + fp + '`)';
+    }).join('；');
+    L.push('   - 候选 Skill：' + topSk + (skRes.length > 4 ? ('（全量 ' + skRes.length + ' 个见 skills-index.md）') : ''));
+  }
+  return L.join('\n');
+}
+/* ===== 指令预览与编辑 =====
+   · custom_locked：用户一旦在这个框里打过字就置 true（即使后来清空也保持），
+     以后自动生成的内容不再覆盖它——靠 trim() 判空的话，清空文本框会被当成「没编辑过」。
+   · 结构签名：槽位数量/顺序/智能体没变就只改 value，不重建 DOM——
+     innerHTML 重建会把正在输入的框整个销毁，光标与输入法全丢。 */
+let RELAY_PROMPT_SIG = '';
+let RELAY_PROMPT_BUILT = false;
+function relayPromptIsCustom(sl){
+  return !!(sl && (sl.custom_locked === true || String(sl.custom_prompt || '').trim()));
+}
+/* 回执 JSON 块还在不在：用户删掉它，接力软件就不知道要往 inbox 写回执，整条链会停在这一棒 */
+function hasReceiptBlock(txt){
+  const s = String(txt == null ? '' : txt);
+  return /"type"\s*:\s*"done"/.test(s) || /完成回执/.test(s);
+}
+const RELAY_PROMPT_NOTE = '预览即执行器实际注入的任务书原文（按「指令同源」向执行器取）；实际注入时会在开头补一句『继续执行』，并强制附带回执 JSON 块；请勿删除回执块。';
+/* 指令同源（2026-12-23）：向 serve 要 orchestrator --print-prompt 的原文，就是正式执行时注入的那段。
+   否则控制台预览（简化版）和执行器注入（接管规范版）是两套生成，用户对照会发现「注入的指令不是接力台里的指令」。 */
+const REAL_PROMPT_CACHE = {};   // key -> { fp, text }
+function relayPromptKey(item){ return 'r' + String((item.sl && item.sl.slot) || (item.activeIdx + 1)).padStart(2, '0'); }
+function relayPromptFingerprint(cfg, item){
+  const l = (cfg.lanes && cfg.lanes.relay || [])[item.activeIdx] || {};
+  return JSON.stringify([l.agentId, l.agentName, l.subtask, l.deliverable, l.model, l.swap_models, l.model_swap_on_limit,
+    cfg.task && cfg.task.title, cfg.task && cfg.task.goal, cfg.relay && cfg.relay.limit_min]);
+}
+function refreshRealPrompts(cfg, activeRelays){
+  activeRelays.forEach(function(item){
+    if(relayPromptIsCustom(item.sl)) return;
+    const key = relayPromptKey(item);
+    const fp = relayPromptFingerprint(cfg, item);
+    const hit = REAL_PROMPT_CACHE[key];
+    if(hit && hit.fp === fp) return;
+    if(hit && hit.pending && hit.fp === fp) return;
+    REAL_PROMPT_CACHE[key] = { fp: fp, text: hit ? hit.text : '', pending: true };
+    localPost('/__prompt', { cfg: cfg, key: key }, 20000).then(function(res){
+      if(res && res.ok && typeof res.text === 'string' && res.text.trim()){
+        REAL_PROMPT_CACHE[key] = { fp: fp, text: res.text, pending: false };
+        const ta = $('relayPromptEdit_' + item.rawIdx);
+        if(ta && document.activeElement !== ta && !relayPromptIsCustom(item.sl)) ta.value = res.text;
+      } else {
+        const prev = REAL_PROMPT_CACHE[key];
+        REAL_PROMPT_CACHE[key] = { fp: fp, text: (prev && prev.text) || '', pending: false };
+      }
+    }).catch(function(){
+      const prev = REAL_PROMPT_CACHE[key];
+      REAL_PROMPT_CACHE[key] = { fp: fp, text: (prev && prev.text) || '', pending: false };
+    });
+  });
+}
+function relayPromptWarnHtml(rawIdx, show){
+  return '<div class="hint" id="relayPromptWarn_' + rawIdx + '" style="margin-top:4px;color:var(--warn);' + (show ? '' : 'display:none;') + '">'
+    + '⚠ 这段指令里没找到回执 JSON 块（<code>{"type":"done",…}</code> 或「完成回执」字样）——接力软件不写回执，链会停在这一棒。</div>';
+}
+function renderPromptEditors(){
+  const rBox = $('relayPromptsBox');
+  if(!rBox) return;
+  const cfg = buildConfig();
+  if(rBox){
+    const activeRelays = [];
+    S.lanes.relay.forEach(function(sl, rawIdx){
+      if(sl.on && sl.agentId) activeRelays.push({ sl: sl, rawIdx: rawIdx, activeIdx: activeRelays.length });
+    });
+    if(!activeRelays.length){
+      rBox.innerHTML = '<div class="hint" style="margin-top:0">接力链尚未启用智能体软件；在上方第 3 卡选择接力软件后，这里会自动展示每个接力软件的可编辑指令。</div>';
+      RELAY_PROMPT_SIG = ''; RELAY_PROMPT_BUILT = false;
+      return;
+    }
+    const sig = activeRelays.map(function(item){
+      return item.rawIdx + ':' + String(item.sl.agentId || '') + ':' + String(item.sl.agentName || '');
+    }).join('|');
+    if(RELAY_PROMPT_BUILT && sig === RELAY_PROMPT_SIG){
+      /* 结构没变：只改 value / 徽章 / 警示，DOM 一个节点都不动 */
+      activeRelays.forEach(function(item){
+        const ta = $('relayPromptEdit_' + item.rawIdx);
+        const isCustom = relayPromptIsCustom(item.sl);
+        const cached = REAL_PROMPT_CACHE[relayPromptKey(item)];
+        const val = isCustom ? String(item.sl.custom_prompt || '') : ((cached && cached.text) || relayPromptPreview(cfg, item.activeIdx));
+        if(ta && document.activeElement !== ta && ta.value !== val) ta.value = val;
+        const b = $('relayPromptBadge_' + item.rawIdx);
+        if(b){
+          b.textContent = isCustom ? '已手动编辑' : (cached && cached.text ? '执行器注入原文' : '自动生成');
+          b.className = 'prompt-badge' + (isCustom ? ' edited' : '');
+        }
+        const w = $('relayPromptWarn_' + item.rawIdx);
+        if(w) w.style.display = (isCustom && !hasReceiptBlock(val)) ? '' : 'none';
+      });
+      refreshRealPrompts(cfg, activeRelays);
+      return;
+    }
+    const vals = activeRelays.map(function(item){
+      if(relayPromptIsCustom(item.sl)) return String(item.sl.custom_prompt || '');
+      const cached = REAL_PROMPT_CACHE[relayPromptKey(item)];
+      return (cached && cached.text) || relayPromptPreview(cfg, item.activeIdx);
+    });
+    rBox.innerHTML = activeRelays.map(function(item, n){
+      const key = keyOf('relay', item.activeIdx);
+      const isCustom = relayPromptIsCustom(item.sl);
+      const taId = 'relayPromptEdit_' + item.rawIdx;
+      return '<div class="prompt-box">'
+        + '<div class="prompt-h">'
+        +   '<span class="chip r">接力 ' + key + '</span>'
+        +   '<b>发给「' + esc(item.sl.agentName || item.sl.agentId) + '」的指令</b>'
+        +   '<span class="prompt-badge' + (isCustom ? ' edited' : '') + '" id="relayPromptBadge_' + item.rawIdx + '">' + (isCustom ? '已手动编辑' : '自动生成') + '</span>'
+        +   '<div class="spacer"></div>'
+        +   '<button class="btn mini ghost" onclick="copyRelayPrompt(' + item.rawIdx + ')">复制</button>'
+        +   '<button class="btn mini ghost" onclick="resetRelayPrompt(' + item.rawIdx + ')">重置为自动生成</button>'
+        + '</div>'
+        + '<div class="hint" style="margin:0 0 4px">' + RELAY_PROMPT_NOTE + '</div>'
+        + '<textarea id="' + taId + '" class="prompt-ta" rows="8" oninput="onRelayPromptInput(' + item.rawIdx + ',this.value)"></textarea>'
+        + relayPromptWarnHtml(item.rawIdx, isCustom && !hasReceiptBlock(vals[n]))
+        + '</div>';
+    }).join('');
+    /* 直接赋 value：写在 <textarea> 标签里的正文，首行换行会被 HTML 解析吞掉 */
+    activeRelays.forEach(function(item, n){
+      const ta = $('relayPromptEdit_' + item.rawIdx);
+      if(ta) ta.value = vals[n];
+    });
+    RELAY_PROMPT_SIG = sig;
+    RELAY_PROMPT_BUILT = true;
+    refreshRealPrompts(cfg, activeRelays);
+  }
+}
+function onRelayPromptInput(rawIdx, val){
+  const sl = S.lanes.relay[rawIdx];
+  if(!sl) return;
+  sl.custom_prompt = String(val == null ? '' : val);
+  sl.custom_locked = true;                  // 打过字就锁住：清空文本框也仍然算「我编辑过」
+  const b = $('relayPromptBadge_' + rawIdx);
+  if(b){
+    const edited = relayPromptIsCustom(sl);
+    b.textContent = edited ? '已手动编辑' : '自动生成';
+    b.className = 'prompt-badge' + (edited ? ' edited' : '');
+  }
+  const w = $('relayPromptWarn_' + rawIdx);
+  if(w) w.style.display = hasReceiptBlock(sl.custom_prompt) ? 'none' : '';
+  save();
+}
+function resetRelayPrompt(rawIdx){
+  const sl = S.lanes.relay[rawIdx];
+  if(!sl) return;
+  sl.custom_prompt = '';
+  sl.custom_locked = false;
+  const hit = Object.keys(REAL_PROMPT_CACHE);
+  hit.forEach(function(k){ delete REAL_PROMPT_CACHE[k]; });   // 重置=重新向执行器要注入原文
+  save();
+  renderPromptEditors();
+  toast('已恢复该接力软件指令为自动生成');
+}
+function copyRelayPrompt(rawIdx){
+  const ta = $('relayPromptEdit_' + rawIdx);
+  const txt = ta ? ta.value : '';
+  if(!txt) return;
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){ toast('已复制该接力软件指令'); }, function(){});
+  }catch(e){}
+}
+function resetAllCustomPrompts(){
+  (S.lanes.relay || []).forEach(function(sl){ sl.custom_prompt = ''; sl.custom_locked = false; });
+  save();
+  renderPromptEditors();
+  toast('已将全部接力软件指令恢复为自动生成');
+}
+async function materialsFor(){
+  const cfg=buildConfig();
+  /* 2026-12-20：监控全部改为进程监控（--watch），产物收敛为 1 个文件。
+     · relay-config.json = 执行器的机器配置（含各接力软件编辑后的 custom_prompt）
+     · 各位接力软件的任务书由执行器自动生成并注入（relay\prompt-*.md / relay\takeover-*.txt） */
+  const files=[
+    {name:'relay-config.json', content:JSON.stringify(cfg,null,2), mime:'application/json'}
+  ];
+  return {cfg:cfg, files:files};
+}
+function noteWrite(w, n){
+  if(w.ok){
+    const d=new Date();
+    LAST_SAVE={ time:('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2), n:n, dir:w.dir, via:w.via };
+    toast('已写入指令目录 relay\\（'+n+' 个文件）');
+  }else if(w.via==='download'){
+    toast('浏览器不让直接写盘，已下载 '+n+' 个文件 —— 请手动放进项目目录');
+  }else{
+    toast('写入失败：'+(w.error||'未知原因'));
+  }
+  renderSaveStat();
+}
+function needFix(){
+  const errs=validate();
+  if(errs.length){ openDrawer('配置还有问题', errs.map(function(e,i){return (i+1)+'. '+e;}).join('\n')); return true; }
+  return false;
+}
+
+/* ---- 生成配置按钮的持久状态：未生成 / 已生成 / 有改动待生成 / 生成失败 ---- */
+let GEN_FAILED = false;
+function genSig(){
+  const s = JSON.stringify(snapshotData());
+  let h = 5381;
+  for(let i = 0; i < s.length; i++){ h = (((h << 5) + h) ^ s.charCodeAt(i)) >>> 0; }
+  return h.toString(16) + '-' + s.length;
+}
+function genStateRead(){
+  try{ const o = JSON.parse(sessionStorage.getItem(LS_GEN) || 'null'); return (o && typeof o === 'object') ? o : null; }
+  catch(e){ return null; }
+}
+function genStateWrite(o){
+  try{ sessionStorage.setItem(LS_GEN, JSON.stringify(o)); }catch(e){}
+}
+function genStateClear(){
+  try{ sessionStorage.removeItem(LS_GEN); }catch(e){}
+  try{ localStorage.removeItem(LS_GEN); }catch(e){}
+}
+function updateGenBtn(){
+  const b = document.getElementById('refreshBtn'); if(!b || b.disabled) return;
+  if(GEN_FAILED){
+    b.textContent = '⚠ 生成失败，点击重试';
+    b.title = '上次生成配置失败，点此重试（按当前界面配置生成 relay-config.json 与看板/监控规则）';
+    return;
+  }
+  const st = genStateRead();
+  if(!st){
+    b.textContent = '📝 配置未生成';
+    b.title = '点击按当前界面配置生成 relay-config.json 与看板/监控规则（不启动软件）';
+    return;
+  }
+  if(st.sig === genSig()){
+    b.textContent = (st.via === 'download' ? '✓ 已生成下载' : '✓ 配置已生成') + (st.at ? (' ' + st.at) : '');
+    b.title = '当前界面配置与已生成文件一致；改动配置或指令后会显示「配置有改动，待生成」';
+  }else{
+    b.textContent = '📝 配置有改动，待生成';
+    b.title = '界面配置在上次生成后有改动，点击重新生成 relay-config.json 与看板/监控规则（不启动软件）';
+  }
+}
+
+/* ---- 生成配置（合并原「刷新生成内容与文件」）：落盘 + 预生成看板与监控规则 + 清理旧文件，不启动任何软件 ---- */
+async function actRefresh(){
+  /* 按界面当前配置强制重新生成 relay-config.json 并执行 --driver，
+     同时清理已删除接力位的残留文件；改完配置或指令后点它，再点「🚀 一键开跑」。 */
+  if(needFix()) return false;
+  const btn = document.getElementById('refreshBtn');
+  if(btn){ btn.disabled = true; btn.textContent = '📝 生成中…'; }
+  GEN_FAILED = false;
+  try{
+    save();
+    if(typeof updateSummary === 'function') updateSummary();
+    const m = await materialsFor();
+    const w = await writeMaterials(m.files, (m.cfg.handoff && m.cfg.handoff.dir) || '');
+    let drv = null;
+    let drvErr = '';
+    if(w.ok && LOCAL.ok){
+      try { drv = await localPost('/__driver', { dir: w.dir }, 30000); }
+      catch(e) { drv = null; drvErr = (e && e.message) || String(e || ''); }
+    }
+    /* 看板（board.md / next-step.md / checkpoint.json / monitor-rules.json）没重建成功 ≠ 生成成功，别报 ✓ */
+    const drvFailed = !!(w.ok && LOCAL.ok && !(drv && drv.ok));
+    if(drvFailed && !drvErr) drvErr = (drv && (drv.err || drv.error)) || '执行器 --driver 没有正常返回';
+    noteWrite(w, m.files.length);
+    const relayCnt = ((m.cfg.lanes && m.cfg.lanes.relay) || []).length;
+    const stampStr = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+    if(w.ok && drvFailed){
+      GEN_FAILED = true;
+      toast('文件已落盘，但看板重建失败（--driver）：' + drvErr + ' —— 请看 relay\\watch-live.log 或重试');
+    } else if(w.ok){
+      genStateWrite({ sig: genSig(), at: stampStr, dir: w.dir || '', via: 'local' });
+      toast('已生成配置（' + stampStr + '）：接力 ' + relayCnt + ' 位，relay-config.json 与看板/监控规则已更新，可点「🚀 一键开跑」');
+    } else if(w.via === 'download'){
+      genStateWrite({ sig: genSig(), at: stampStr, dir: w.dir || '', via: 'download' });
+      toast('已按当前配置生成并下载（接力 ' + relayCnt + ' 位）');
+    } else {
+      GEN_FAILED = true;
+      toast('生成配置失败：' + (w.error || '未知原因'));
+    }
+    if(w.ok && LOCAL.ok && typeof refreshMonitorState === 'function'){
+      try{ await refreshMonitorState(); }catch(e){}
+    }
+    return !!(w.ok && (!LOCAL.ok || (drv && drv.ok)));
+  } catch(err) {
+    GEN_FAILED = true;
+    toast('生成配置失败：' + ((err && err.message) || String(err || '未知错误')));
+    return false;
+  } finally {
+    if(btn) btn.disabled = false;
+    updateGenBtn();
+  }
+}
+/* ---- 一键开跑：落盘后拉起执行器真正开跑（等价于双击 relay\一键开跑.bat） ---- */
+async function actStartRun(){
+  if(RUN_BUSY) return false;
+  if(needFix()) return false;
+  if(!LOCAL.checked) await pingLocal();
+  if(!LOCAL.ok){
+    toast('本地服务未连接：请双击桌面「跨智能体接力台」重新打开后再点「一键开跑」');
+    return false;
+  }
+  if((LOCAL.version||0) < 4){
+    toast('本地服务是旧版本：新增的「一键开跑」接口要重启服务才生效 —— 双击桌面「跨智能体接力台」重开一次即可');
+    return false;
+  }
+  let relayCnt=0;
+  try{ const p=buildPlan(); relayCnt=(p.lanes.relay||[]).length; }catch(e){}
+  if(!confirm('确定现在开跑？\n\n会按当前配置真正拉起接力链上的软件开始干活（启用接力位 '+relayCnt+' 个）。\n执行器会自动带上后台监控进程（--watch）盯着，不用另外点「开始监控」。')) return false;
+  const b=$('startRunBtn');
+  RUN_BUSY=true;
+  if(b){ b.disabled=true; b.textContent='🚀 开跑中…'; }
+  try{
+    save();
+    const m=await materialsFor();
+    const w=await writeMaterials(m.files,(m.cfg.handoff&&m.cfg.handoff.dir)||'');
+    if(!w.ok){ toast('写盘失败，无法开跑：'+(w.error||'未知原因')); return false; }
+    try{ await localPost('/__driver',{dir:w.dir},30000); }catch(e){}
+    noteWrite(w,m.files.length);
+    const r=await localPost('/__start_run',{dir:w.dir},20000);
+    if(r&&r.ok){
+      toast(r.alreadyRunning
+        ? ('已经在跑了（执行器 PID '+r.pid+'），不用重复开')
+        : ('已开跑：执行器 PID '+r.pid+' · 日志 '+r.logFile));
+      return true;
+    }
+    toast('开跑失败：'+((r&&(r.error||r.err))||'未知错误')+(r&&r.logTail?(' —— '+String(r.logTail).slice(-200)):''));
+    return false;
+  }catch(e){
+    toast('开跑失败：'+((e&&e.message)||String(e)));
+    return false;
+  }finally{
+    RUN_BUSY=false;
+    if(b){ b.disabled=false; b.textContent='🚀 一键开跑'; }
+  }
+}
+/* ---- 停止所有进程：只停当前项目目录里能证明是本项目的（含软件窗口，会丢这些软件里的对话上下文） ---- */
+async function actStopAll(){
+  if(STOPALL_BUSY) return false;
+  const b=$('stopAllBtn');
+  const orig='⏹ 停止所有进程';
+  STOPALL_BUSY=true;
+  if(b){ b.disabled=true; b.textContent='⏹ 停止中…'; }
+  try{
+    if(!LOCAL.checked) await pingLocal();
+    if(!LOCAL.ok){
+      toast('本地服务未连接：请双击桌面「跨智能体接力台」重新打开后再点「停止所有进程」');
+      return false;
+    }
+    if((LOCAL.version||0) < 5){
+      toast('本地服务是旧版本：新增的「停止所有进程」接口要重启服务才生效 —— 双击桌面「跨智能体接力台」重开一次即可');
+      return false;
+    }
+    const dir=(($('handoffDir')&&$('handoffDir').value)||'').trim() || (($('projectDir')&&$('projectDir').value)||'').trim()+'\\relay';
+    if(!dir || dir==='\\relay'){ toast('请先填写任务项目目录'); return false; }
+    /* 先只列清单（dry_run），把要停的东西摆给用户看，确认了才真杀 */
+    let plan=null;
+    try{ plan=await localPost('/__stop_all',{dir:dir, include_software:true, dry_run:true},60000); }
+    catch(e){ toast('读取可停清单失败：'+((e&&e.message)||String(e))); return false; }
+    if(!plan || !plan.ok){ toast('读取可停清单失败：'+((plan&&(plan.error||plan.err))||'未知错误')); return false; }
+    const tg=plan.targets||[];
+    if(!tg.length){
+      genStateClear(); updateGenBtn();
+      toast('当前项目目录里没有正在跑的进程（本地服务本身不动）');
+      return false;
+    }
+    const nameOf=function(k){
+      const s=String(k||'').toLowerCase();
+      return ({orchestrator:'主执行器进程',watch:'后台守望监控进程',continue:'自动续跑进程'})[s] || (k||'已登记进程');
+    };
+    const lines=tg.map(function(x){
+      return x.kind==='pid'
+        ? ('· '+nameOf(x.key)+'  PID '+x.pid)
+        : ('· '+x.slotKey+' · '+(x.agentName||'')+' 的软件窗口（'+x.image+'，PID '+x.pids.join(' / ')+'）');
+    });
+    const skipN=(plan.skipped||[]).length;
+    if(!confirm('确定停掉下面这些吗？\n\n目录：'+dir+'\n\n'+lines.join('\n')+'\n\n软件窗口会被直接关掉，这些软件里的对话上下文会丢。\n不会动：本地服务本身、别的项目目录里的进程、核实不了身份的进程'+(skipN?('（本次跳过 '+skipN+' 个）'):'')+'。')) return false;
+    const r=await localPost('/__stop_all',{dir:dir, include_software:true},90000);
+    if(!r || !r.ok){ toast('停止失败：'+((r&&(r.error||r.err))||'未知错误')); return false; }
+    const nP=(r.stopped||[]).filter(function(s){ return s.killed && !s.alive; }).length;
+    const nI=(r.images||[]).filter(function(i){ return i.killed; }).length;
+    try{ renderMonitorBtn(false,0); }catch(e){}
+    try{ if(typeof refreshMonitorState === 'function') await refreshMonitorState(); }catch(e){}
+    genStateClear(); updateGenBtn();
+    toast('已停止：进程 '+nP+' 个、软件窗口 '+nI+' 个'+((r.skipped||[]).length?('；跳过 '+(r.skipped||[]).length+' 个核实不了身份的'):''));
+    return true;
+  }catch(e){
+    toast('停止失败：'+((e&&e.message)||String(e)));
+    return false;
+  }finally{
+    STOPALL_BUSY=false;
+    if(b){ b.disabled=false; b.textContent=orig; }
+  }
+}
+/* ---- 只查看：不写盘。想确认内容用这些，改完配置点一下就行 ---- */
+function viewConfig(){ return validateAndShow('config'); }
+function viewOrder(){ if(needFix()) return false; openDrawer('完整执行规矩（只预览，不写盘）', orderText(buildConfig())); return true; }
+function viewRunbook(){ if(needFix()) return false; openDrawer('操作手册（只预览，不写盘）', runbookText(buildConfig())); return true; }
+function viewIndex(){ if(needFix()) return false; openDrawer('技能索引（只预览，不写盘）', skillsIndexText(buildConfig())); return true; }
+
+
+/* ===== 持久化 ===== */
+function snapshotData(){
+  return {
+    lanes:{relay:(S.lanes.relay||[])},
+    skills:{ selected:Array.from(S.skills.selected), picked:S.skills.picked },
+    dir:$('projectDir').value,
+    task:{t:$('taskTitle').value,d:$('taskDue').value,g:$('taskGoal').value},
+    self:{beat:$('selfBeat').value},
+    fault:{la:$('limitAction').value,rt:$('retry').value,ms:$('maxSkip').value,
+           ep:$('emptyPolicy').value,fr:$('faultRelay').value,
+           pp:$('parallelPolicy').value,mp:$('maxParallel').value},
+    win:$('showWindows')?$('showWindows').value:'1',
+    v38:{ex:$('exhaustRule').value,rm:$('resumeMax').value,st:$('stallMin').value,
+         ms:$('minSubagents').value,sk:$('minSkills').value,
+         nm:true}
+  };
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(snapshotData())); }catch(e){}
+  GEN_FAILED = false;
+  if(typeof updateGenBtn === 'function') updateGenBtn();
+}
+
+/* 一份配置至少要留住的骨架：车道全空则补默认三位 */
+function ensureMinSlots(){
+  if(!S.lanes.relay || !S.lanes.relay.length){
+    S.lanes.relay=[blankSlot('relay'),blankSlot('relay'),blankSlot('relay')];
+  }
+}
+/* 回填一个位置：缺字段用默认值补齐；模型字段合并为有序列表（第 1 个使用，其余候选） */
+function normSlot(base, s){
+  const o=Object.assign(base, s||{});
+  o.swap_models=parseSwapModels(o.swap_models);
+  /* 旧草稿迁移：使用模型 + 候选模型 合并为一个有序列表，第 1 个作为使用模型 */
+  const ml=slotModelList(o);
+  setSlotModels(o, ml);
+  return o;
+}
+/* 把一份快照灌回界面。hard=true 时先清空车道，避免残留位置（恢复历史时用） */
+function applyData(r, hard){
+  if(!r) return false;
+  try{
+    if(hard){
+      S.lanes={relay:[]};
+    }
+    if(r.lanes){
+      S.lanes.relay=(r.lanes.relay||[]).map(function(s){return normSlot(blankSlot('relay'),s);});
+    }else if(Array.isArray(r.chain)){         // 旧版草稿迁移：执行链 → 接力链
+      S.lanes.relay=r.chain.map(function(s){return normSlot(blankSlot('relay'),s);});
+    }
+    if(r.skills){
+      S.skills.selected=new Set(r.skills.selected||[]);
+      S.skills.picked=r.skills.picked||{};
+    }
+    /* 2026-12-20 起监控全部由进程承担；老快照里的 customPrompts.guard 字段已废弃，一律忽略。 */
+    if(r.dir) $('projectDir').value=r.dir;
+    if(r.task){ $('taskTitle').value=r.task.t||''; $('taskDue').value=r.task.d||''; $('taskGoal').value=r.task.g||''; }
+    if(r.self){ $('selfBeat').value=r.self.beat||10; }
+    if(r.fault){
+      const f=r.fault;
+      if(f.la)$('limitAction').value=(f.la==='kill'?'kill':'graceful'); if(f.rt!==undefined)$('retry').value=f.rt;
+      if(f.ms!==undefined)$('maxSkip').value=f.ms;
+      if(f.ep)$('emptyPolicy').value=f.ep; if(f.fr)$('faultRelay').value=f.fr;
+      if(f.pp)$('parallelPolicy').value=f.pp; if(f.mp!==undefined)$('maxParallel').value=f.mp;
+    }
+    if(r.win && $('showWindows')) $('showWindows').value=r.win;
+    if(r.v38){
+      const v=r.v38;
+      if(v.ex)$('exhaustRule').value=v.ex; if(v.rm!==undefined)$('resumeMax').value=v.rm;
+      if(v.st!==undefined)$('stallMin').value=v.st; if(v.ms!==undefined)$('minSubagents').value=v.ms;
+      if(v.sk!==undefined)$('minSkills').value=v.sk;
+    }
+    if(hard) ensureMinSlots();
+    return true;
+  }catch(e){ return false; }
+}
+function load(){
+  /* 启动回填走"软覆盖"：草稿带什么就覆盖什么，草稿没提的车道保持默认；
+     恢复历史走 hard（先清空），因为要精确回到那一次的样子 */
+  try{ return applyData(JSON.parse(localStorage.getItem(LS_KEY)||'null'), false); }catch(e){ return false; }
+}
+function resetAll(){
+  if(!confirm('清空当前配置（含草稿），回到初始状态？')) return;
+  localStorage.removeItem(LS_KEY); genStateClear(); location.reload();
+}
+
+/* ===== 底部工具栏折叠 =====
+   为什么要有：底部这条是 position:fixed 的，展开时高 160px 左右，会把页面最后一屏
+   （尤其是最下面那几位智能体的编辑区和「历史任务」）挡住。所以做成可折叠：
+   - 首次打开默认「收起」：只留状态文字 + 一个「展开工具栏」按钮，约 40px 高，不挡内容；
+   - 点一下展开，六个动作按钮与说明全回来；
+   - 展开/收起状态写进 localStorage，刷新后保持你上次的样子。 */
+const FOOT_KEY = 'relay.foot.open';
+const FOOT_HINT_KEY = 'relay.foot.hinted';
+const FOOT_BOOT_DEFAULT = false;          // 首次打开默认收起
+function footIsOpen(){
+  try{
+    const v = localStorage.getItem(FOOT_KEY);
+    if(v === null) return FOOT_BOOT_DEFAULT;
+    return v === '1';
+  }catch(e){ return FOOT_BOOT_DEFAULT; }
+}
+/* 把工具栏的真实高度写进 --foot-h：body 的下边距与提示条位置都用它算，
+   这样按钮换行、窗口变窄导致工具栏变高时，页面也不会被压住（不写死像素） */
+function syncFootH(){
+  try{
+    const f = $('foot');
+    if(!f || typeof f.getBoundingClientRect !== 'function') return;
+    const h = Math.round(f.getBoundingClientRect().height);
+    const de = document.documentElement;
+    if(h > 0 && de && de.style && typeof de.style.setProperty === 'function'){
+      de.style.setProperty('--foot-h', h + 'px');
+      window.__footH = h;      // 调试/测试用
+    }
+  }catch(e){}
+}
+function applyFoot(open){
+  const f = $('foot'); if(!f) return;
+  f.classList.toggle('min', !open);
+  document.body.classList.toggle('foot-open', open);
+  syncFootH();
+  const t = $('footToggle');
+  if(!t) return;
+  const lbl = t.querySelector('.lbl');
+  if(lbl) lbl.textContent = open ? '收起说明' : '展开说明';
+  t.title = open
+    ? '收起底部使用说明：页面内容就更宽敞了（操作按钮始终保留，下次打开还记得）'
+    : '展开底部使用说明：查看点击顺序、本地服务与边界说明';
+  t.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function toggleFoot(){
+  const open = !document.body.classList.contains('foot-open');
+  try{ localStorage.setItem(FOOT_KEY, open ? '1' : '0'); }catch(e){}
+  applyFoot(open);
+  toast(open ? '使用说明已展开，右下角「收起说明」可折回去' : '使用说明已收起，操作按钮仍保留');
+}
+function footBoot(){
+  try{ localStorage.setItem(FOOT_KEY, '0'); }catch(e){}
+  applyFoot(false);                         // 每次打开都默认收起底部说明，按钮始终保留
+  window.addEventListener('resize', syncFootH);   // 窗口变窄 → 按钮换行 → 工具栏变高，重新量
+  let hinted = false;
+  try{ hinted = localStorage.getItem(FOOT_HINT_KEY) === '1'; }catch(e){}
+  if(!hinted){
+    try{ localStorage.setItem(FOOT_HINT_KEY, '1'); }catch(e){}
+    if(!footIsOpen()){
+      setTimeout(function(){
+        const t = $('footToggle');
+        if(!t) return;
+        t.classList.add('now');
+        toast('底部使用说明已收起，「📝 生成配置」等按钮随时可点');
+        setTimeout(function(){ t.classList.remove('now'); }, 5200);
+      }, 900);
+    }
+  }
+}
+
+/* ===== 底部一键开始/停止监控进程 ===== */
+let MONITOR_STATE = { running: false, pid: 0 };
+/* 启动/停止进行中：状态轮询先别改按钮文字，否则「▶ 启动监控中…」会被 5s 一次的 /__status 覆盖回去 */
+let MONITOR_BUSY = false;
+/* 一键开跑进行中：防止连点两次拉起两个执行器 */
+let RUN_BUSY = false;
+/* 停止所有进程进行中：防止连点两次重复杀 */
+let STOPALL_BUSY = false;
+function renderMonitorBtn(running, pid){
+  MONITOR_STATE.running = !!running;
+  MONITOR_STATE.pid = Number(pid) || 0;
+  const b = $('startMonBtn');
+  if(!b) return;
+  if(MONITOR_STATE.running){
+    b.className = 'btn stop';
+    b.textContent = '⏹ 停止监控' + (MONITOR_STATE.pid ? (' (PID ' + MONITOR_STATE.pid + ')') : '');
+    b.title = '后台监控进程正在监控全部软件，点击可停止监控进程';
+  }else{
+    b.className = 'btn';
+    b.textContent = '▶ 开始监控（已有任务续守）';
+    b.title = '仅用于已有任务续守/恢复监控：启动后台监控进程（--watch）继续盯着；新任务请直接点「一键开跑」';
+  }
+}
+async function actToggleMonitor(){
+  if(MONITOR_BUSY) return false;
+  if(MONITOR_STATE.running) return actStopMonitor();
+  return actStartMonitor();
+}
+async function actStartMonitor(){
+  if(needFix()) return false;
+  const b = $('startMonBtn');
+  MONITOR_BUSY = true;
+  if(b){ b.disabled = true; b.textContent = '▶ 启动监控中…'; }
+  try{
+    if(!LOCAL.checked) await pingLocal();
+    if(!LOCAL.ok){
+      toast('本地服务未连接：请双击「打开接力台.bat」重新打开后再点「开始监控」');
+      renderMonitorBtn(false, 0);
+      return false;
+    }
+    save();
+    const m = await materialsFor();
+    const w = await writeMaterials(m.files, (m.cfg.handoff && m.cfg.handoff.dir) || '');
+    if(!w.ok){
+      toast('写盘失败，无法启动监控：' + (w.error || '未知原因'));
+      renderMonitorBtn(false, 0);
+      return false;
+    }
+    try{ await localPost('/__driver', { dir: w.dir }, 30000); }catch(e){}
+    noteWrite(w, m.files.length);
+    const r = await localPost('/__start_monitor', { dir: w.dir }, 15000);
+    if(r && r.ok){
+      renderMonitorBtn(true, r.pid);
+      toast(r.alreadyRunning
+        ? ('监控进程已在运行（PID ' + r.pid + '）')
+        : ('已开始监控所有软件（监控进程 PID ' + r.pid + '）'));
+      return true;
+    }
+    toast('启动监控失败：' + ((r && (r.error || r.err)) || '未知错误'));
+    renderMonitorBtn(false, 0);
+    return false;
+  }catch(e){
+    toast('启动监控失败：' + ((e && e.message) || String(e)));
+    renderMonitorBtn(false, 0);
+    return false;
+  }finally{
+    MONITOR_BUSY = false;
+    if(b) b.disabled = false;
+  }
+}
+async function actStopMonitor(){
+  const dir=(($('handoffDir')&&$('handoffDir').value)||'').trim() || (($('projectDir')&&$('projectDir').value)||'').trim()+'\\relay';
+  const b = $('startMonBtn');
+  MONITOR_BUSY = true;
+  if(b) b.disabled = true;
+  try{
+    const r = await localPost('/__stop_monitor', { dir: dir }, 20000);
+    if(r && r.ok){
+      renderMonitorBtn(false, 0);
+      toast('已停止后台监控进程' + (r.stoppedPid ? ('（PID ' + r.stoppedPid + '）') : ''));
+    }else if(r && r.error === 'not_running'){
+      renderMonitorBtn(false, 0);
+      toast('后台监控进程本来就没在跑');
+    }else{
+      /* 真失败（PID 对不上 orchestrator 等）：按钮先别乱改，交给下面这次状态刷新纠正 */
+      toast('停止监控失败：' + ((r && (r.error || r.err)) || '未知错误'));
+    }
+    MONITOR_BUSY = false;                       // 放行给下面这次状态刷新去纠正按钮
+    await refreshMonitorState();
+    return !!(r && r.ok);
+  }catch(e){
+    toast('停止监控失败：' + ((e && e.message) || String(e)));
+    return false;
+  }finally{
+    MONITOR_BUSY = false;
+    if(b) b.disabled = false;
+  }
+}
+
+/* ===== 监控按钮状态同步（只同步按钮，不显示实时看板） ===== */
+let MONITOR_STATUS_INFLIGHT = null;
+function refreshMonitorState(){
+  if(MONITOR_STATUS_INFLIGHT) return MONITOR_STATUS_INFLIGHT;
+  MONITOR_STATUS_INFLIGHT = (async function(){
+    try{
+      const dir=(($('handoffDir')&&$('handoffDir').value)||'').trim() || (($('projectDir')&&$('projectDir').value)||'').trim()+'\\relay';
+      if(!dir || dir==='\\relay') return;
+      if(!LOCAL.checked) await pingLocal();
+      if(!LOCAL.ok) return;
+      const r = await localPost('/__status', {dir:dir}, 6000);
+      if(r && r.ok && typeof renderMonitorBtn === 'function' && !MONITOR_BUSY) renderMonitorBtn(!!r.monitorRunning, r.monitorPid || 0);
+    }catch(e){}
+    finally { MONITOR_STATUS_INFLIGHT = null; }
+  })();
+  return MONITOR_STATUS_INFLIGHT;
+}
+async function probeSlotTree(lane, i){
+  if(!LOCAL.checked) await pingLocal();
+  if(!LOCAL.ok){ toast('本地服务未连接，无法探测控件树'); return; }
+  const dir=(($('handoffDir')&&$('handoffDir').value)||'').trim();
+  if(!dir){ toast('请先填写任务项目目录'); return; }
+  // 算当前位在启用位里的 key（与 slotPayload 一致）
+  const active = S.lanes[lane].filter(function(x){ return x.on && x.agentId; });
+  const sl = S.lanes[lane][i];
+  const idx = active.indexOf(sl);
+  if(idx<0){ toast('请先启用并选择该位置的智能体'); return; }
+  const key = keyOf(lane, idx);
+  toast('正在探测 '+key+' 控件树，请稍候…');
+  try{
+    const m = await materialsFor();
+    await writeMaterials(m.files, dir);
+    const r = await localPost('/__gui_tree', {dir:dir, key:key}, 90000);
+    if(r && r.ok){
+      openDrawer('控件树探测 · '+key+'（可把 #序号 填入高级启动选项）', r.treeText || r.out || '（空）');
+    }else{
+      openDrawer('控件树探测失败 · '+key, (r&&(r.error||r.err||r.out))||'未知错误（确认目标软件已打开）');
+    }
+  }catch(e){ toast('探测失败：'+e.message); }
+}
+
+/* ===== 组合预设（顶部一键切换 / 修改更新 / 保存用户预设与标签） ===== */
+const LS_PRESETS = 'agent-relay-presets-v1';
+const LS_PRESET_OVERRIDES = 'agent-relay-preset-overrides-v1';
+let CURRENT_PRESET_ID = '';
+function presetMakeSlot(lane, agentId, subtask){
+  const sl = blankSlot(lane);
+  const a = findAgent(agentId);
+  if(a){
+    sl.agentId = a.id;
+    sl.agentName = a.name;
+    sl.kind = a.kind || 'desktop';
+    sl.headless = !!a.headless;
+    sl.launch = a.launch || '';
+    sl.model = (a.models && a.models[0]) ? a.models[0] : '';
+    if(!a.headless){
+      if(a.exe){
+        sl.gui_process = String(a.exe).split(/[\\/]/).pop() || '';
+        sl.open_cmd = a.exe;
+      }
+      if(a.cdp_port) sl.gui_cdp_port = a.cdp_port;
+    }
+  }else{
+    sl.agentId = agentId;
+    sl.agentName = agentId;
+  }
+  if(sl.agentId) sl.on = true;
+  if(subtask) sl.subtask = subtask;
+  return sl;
+}
+const BUILTIN_PRESETS = [
+  {
+    id: 'builtin-cli-triad',
+    name: '全自动 CLI 铁三角（科研/长程）',
+    tags: ['全自动', '长程'],
+    builtin: true,
+    relayIds: ['claude-code', 'codex-cli', 'opencode']
+  },
+  {
+    id: 'builtin-cli-desktop-cn',
+    name: 'CLI + 国产桌面混编',
+    tags: ['混编', '夜间'],
+    builtin: true,
+    relayIds: ['claude-code', 'minimax', 'doubao']
+  },
+  {
+    id: 'builtin-desktop-cn',
+    name: '国产桌面轻量接力',
+    tags: ['桌面端', '免CLI'],
+    builtin: true,
+    relayIds: ['minimax', 'trae-cn', 'qwenwork']
+  }
+];
+function readUserPresets(){
+  try{ const a = JSON.parse(localStorage.getItem(LS_PRESETS)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; }
+}
+function writeUserPresets(arr){
+  try{ localStorage.setItem(LS_PRESETS, JSON.stringify(arr)); }catch(e){}
+}
+function readPresetOverrides(){
+  try{ const o = JSON.parse(localStorage.getItem(LS_PRESET_OVERRIDES)||'{}'); return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}; }catch(e){ return {}; }
+}
+function writePresetOverrides(obj){
+  try{ localStorage.setItem(LS_PRESET_OVERRIDES, JSON.stringify(obj||{})); }catch(e){}
+}
+function allPresets(){
+  const ovs = readPresetOverrides();
+  const users = readUserPresets().map(function(p){ return Object.assign({builtin:false, overridden:false}, p); });
+  const builtins = BUILTIN_PRESETS.map(function(p){
+    const ov = ovs[p.id];
+    if(ov && typeof ov === 'object'){
+      return Object.assign({}, p, {
+        name: ov.name || p.name,
+        tags: Array.isArray(ov.tags) ? ov.tags : p.tags,
+        data: ov.data || p.data,
+        savedAt: ov.savedAt || '',
+        builtin: true,
+        overridden: true
+      });
+    }
+    return Object.assign({overridden:false}, p);
+  });
+  return users.concat(builtins);
+}
+function parseTags(str){
+  return String(str||'').split(/[,，\s]+/).map(function(x){ return x.trim(); }).filter(Boolean).slice(0, 6);
+}
+function syncPresetInputs(p){
+  const nameEl = $('presetName'), tagEl = $('presetTag');
+  if(!p) return;
+  if(nameEl) nameEl.value = p.name || '';
+  if(tagEl) tagEl.value = (p.tags || []).join(', ');
+  const resetBtn = $('presetResetBtn'), delBtn = $('presetDelBtn');
+  if(resetBtn) resetBtn.style.display = (p.builtin && p.overridden) ? '' : 'none';
+  if(delBtn) delBtn.style.display = p.builtin ? 'none' : '';
+}
+function ensurePresetSlotsActive(){
+  LANES.forEach(function(lane){
+    const list = S.lanes[lane] || [];
+    const hasActive = list.some(function(s){ return s.on && s.agentId; });
+    if(!hasActive){
+      list.forEach(function(s){
+        if(!s.agentId) return;
+        s.on = true;
+        const a = findAgent(s.agentId);
+        if(a){
+          if(!s.agentName) s.agentName = a.name;
+          if(!s.kind) s.kind = a.kind || 'desktop';
+          if(!s.launch && a.launch) s.launch = a.launch;
+          if(!a.headless && a.exe){
+            if(!s.gui_process) s.gui_process = String(a.exe).split(/[\\/]/).pop() || '';
+            if(!s.open_cmd) s.open_cmd = a.exe;
+          }
+        }
+      });
+    }
+  });
+}
+function saveCurrentAsPreset(){
+  ensurePresetSlotsActive();
+  const activeRelay = (S.lanes.relay||[]).filter(function(s){ return s.on && s.agentId; });
+  if(!activeRelay.length){
+    toast('请先在接力链选择至少 1 个智能体（并开启「参与」）再存为预设');
+    return;
+  }
+  const nameEl = $('presetName'), tagEl = $('presetTag');
+  const rawName = (nameEl && nameEl.value || '').trim();
+  const autoName = activeRelay.map(function(s){ return s.agentName; }).filter(Boolean).slice(0, 3).join(' → ') || '自定义组合';
+  const name = rawName || autoName;
+  const tags = parseTags(tagEl && tagEl.value || '');
+  const snap = snapshotData();
+  const list = readUserPresets();
+  const existingIdx = list.findIndex(function(x){ return x.name === name; });
+  const id = existingIdx >= 0 ? list[existingIdx].id : ('user-' + Date.now());
+  const item = {
+    id: id,
+    name: name,
+    tags: tags,
+    savedAt: new Date().toISOString(),
+    data: snap
+  };
+  if(existingIdx >= 0) list[existingIdx] = item;
+  else list.unshift(item);
+  writeUserPresets(list);
+  if(nameEl) nameEl.value = '';
+  if(tagEl) tagEl.value = '';
+  CURRENT_PRESET_ID = id;
+  renderPresets();
+  toast('已添加到预设：' + name + (tags.length ? ' [' + tags.join('/') + ']' : ''));
+}
+function updatePresetById(id){
+  ensurePresetSlotsActive();
+  const activeRelay = (S.lanes.relay||[]).filter(function(s){ return s.on && s.agentId; });
+  if(!activeRelay.length){
+    toast('请先在接力链选择至少 1 个智能体（并开启「参与」）再更新预设');
+    return false;
+  }
+  const p = allPresets().find(function(x){ return x.id === id; });
+  if(!p){ toast('找不到要更新的预设，已可改点「+ 另存为新预设」'); return false; }
+  const nameEl = $('presetName'), tagEl = $('presetTag');
+  const nextName = (nameEl && nameEl.value || '').trim() || p.name;
+  const hasTagInput = !!(tagEl && String(tagEl.value || '').trim());
+  const nextTags = hasTagInput ? parseTags(tagEl.value) : (tagEl ? [] : (p.tags || []));
+  const snap = snapshotData();
+  const now = new Date().toISOString();
+
+  if(p.builtin){
+    const ovs = readPresetOverrides();
+    ovs[id] = { id: id, name: nextName, tags: nextTags, savedAt: now, data: snap };
+    writePresetOverrides(ovs);
+  }else{
+    const list = readUserPresets();
+    const idx = list.findIndex(function(x){ return x.id === id; });
+    const updated = { id: id, name: nextName, tags: nextTags, savedAt: now, data: snap };
+    if(idx >= 0) list[idx] = updated;
+    else list.unshift(updated);
+    writeUserPresets(list);
+  }
+  CURRENT_PRESET_ID = id;
+  renderPresets();
+  const fb = $('presetFeedback');
+  if(fb){
+    fb.style.display = 'block';
+    fb.innerHTML = '✓ 已更新预设 <b>'+esc(nextName)+'</b>（已保存当前车道、模型、额度与监控方式等设置）';
+  }
+  toast('已更新预设：' + nextName + (nextTags.length ? ' [' + nextTags.join('/') + ']' : ''));
+  return true;
+}
+function updateSelectedPreset(){
+  const sel = $('presetSelect');
+  const id = (sel && sel.value) || CURRENT_PRESET_ID || (BUILTIN_PRESETS[0] && BUILTIN_PRESETS[0].id) || '';
+  if(!id){ toast('请先选择一个要修改更新的预设'); return false; }
+  return updatePresetById(id);
+}
+function resetPresetById(id){
+  const ovs = readPresetOverrides();
+  if(!ovs[id]){ toast('该预设本来就是默认配置'); return false; }
+  delete ovs[id];
+  writePresetOverrides(ovs);
+  applyPresetById(id);
+  toast('已将该预设还原为内置默认配置');
+  return true;
+}
+function resetSelectedPreset(){
+  const sel = $('presetSelect');
+  const id = (sel && sel.value) || CURRENT_PRESET_ID || '';
+  if(!id){ toast('请先选择一个内置预设'); return false; }
+  return resetPresetById(id);
+}
+/* 套预设前先把每个接力位的手动编辑记下来（先按 agentId 找，再按位置序号找），
+   套完把话术迁回去——否则重建槽位时用户写的 custom_prompt 就全丢了。 */
+function collectPromptEdits(){
+  const out = [];
+  (S.lanes.relay || []).forEach(function(sl, i){
+    if(!sl) return;
+    const prompt = String(sl.custom_prompt || '');
+    const locked = sl.custom_locked === true;
+    if(!prompt && !locked) return;
+    out.push({ i: i, agentId: String(sl.agentId || ''), prompt: prompt, locked: locked });
+  });
+  return out;
+}
+function restorePromptEdits(edits){
+  if(!edits || !edits.length) return;
+  (S.lanes.relay || []).forEach(function(sl, i){
+    if(!sl) return;
+    /* 新槽位自己已经带话术/已锁（预设快照里存的那一份）→ 尊重它，不覆盖 */
+    if(String(sl.custom_prompt || '').trim() || sl.custom_locked === true) return;
+    const byId = edits.find(function(e){ return e.agentId && e.agentId === String(sl.agentId || ''); });
+    const src = byId || edits.find(function(e){ return e.i === i; });
+    if(!src) return;                                  // 找不到对应老位置：保留新槽位原值，不清空
+    if(src.prompt) sl.custom_prompt = src.prompt;
+    if(src.locked) sl.custom_locked = true;
+  });
+}
+function applyPresetById(id, opts){
+  opts = opts || {};
+  const p = allPresets().find(function(x){ return x.id === id; });
+  if(!p){ toast('找不到这个预设'); return; }
+  const curDir = ($('projectDir') && $('projectDir').value || '').trim();
+  const curTitle = ($('taskTitle') && $('taskTitle').value || '').trim();
+  const curDue = ($('taskDue') && $('taskDue').value || '').trim();
+  const curGoal = ($('taskGoal') && $('taskGoal').value || '').trim();
+  const edits = collectPromptEdits();
+  if(p.data){
+    applyData(p.data, true);
+    if(curDir) $('projectDir').value = curDir;
+    if(curTitle) $('taskTitle').value = curTitle;
+    if(curDue) $('taskDue').value = curDue;
+    if(curGoal) $('taskGoal').value = curGoal;
+  }else if(p.builtin){
+    S.lanes = {
+      relay: (p.relayIds||[]).map(function(aid){ return presetMakeSlot('relay', aid); })
+    };
+    ensureMinSlots();
+  }
+  restorePromptEdits(edits);
+  ensurePresetSlotsActive();
+  CURRENT_PRESET_ID = p.id;
+  save();
+  renderAll();
+  syncPresetInputs(p);
+  if(opts.focusEdit && $('presetName')){
+    try{ $('presetName').focus(); $('presetName').select(); }catch(e){}
+  }
+  const rNames = (S.lanes.relay||[]).filter(function(s){ return s.on && s.agentId; }).map(function(s){ return s.agentName || s.agentId; });
+  const fb = $('presetFeedback');
+  if(fb){
+    fb.style.display = 'block';
+    fb.innerHTML = '✓ 已套用预设 <b>'+esc(p.name)+'</b>：接力 '+rNames.length+' 位（'+esc(rNames.join(' → ')||'无')+'）· 可直接修改下方配置后点「保存修改到所选」';
+  }
+  toast('已套用预设：' + p.name + '（接力 ' + rNames.length + ' 位）');
+}
+function applySelectedPreset(){
+  const sel = $('presetSelect');
+  const id = (sel && sel.value) || CURRENT_PRESET_ID || (BUILTIN_PRESETS[0] && BUILTIN_PRESETS[0].id) || '';
+  if(!id){ toast('没有可用的预设'); return; }
+  applyPresetById(id);
+}
+function deletePresetById(id){
+  const list = readUserPresets();
+  const hit = list.find(function(x){ return x.id === id; });
+  if(!hit){
+    const ovs = readPresetOverrides();
+    if(ovs[id]) return resetPresetById(id);
+    toast('内置预设不可删除'); return;
+  }
+  writeUserPresets(list.filter(function(x){ return x.id !== id; }));
+  if(CURRENT_PRESET_ID === id) CURRENT_PRESET_ID = '';
+  renderPresets();
+  toast('已删除预设：' + hit.name);
+}
+function deleteSelectedPreset(){
+  const sel = $('presetSelect');
+  if(!sel || !sel.value){ toast('请先选择一个预设'); return; }
+  deletePresetById(sel.value);
+}
+function renderPresets(){
+  const sel = $('presetSelect'), pills = $('presetPills'), stat = $('presetStat');
+  if(!sel || !pills) return;
+  const userList = readUserPresets();
+  const all = allPresets();
+  const builtins = all.filter(function(p){ return p.builtin; });
+  if(stat) stat.textContent = '我的 ' + userList.length + ' 个 · 内置 ' + builtins.length + ' 个';
+  const optText = function(p){
+    const rc = p.data && p.data.lanes && p.data.lanes.relay ? p.data.lanes.relay.length : (p.relayIds||[]).length;
+    const tg = (p.tags&&p.tags.length) ? '[' + p.tags.join('/') + '] ' : '';
+    const mod = p.overridden ? ' · 已修改' : '';
+    return tg + p.name + '（接力 ' + rc + ' 位' + mod + '）';
+  };
+  let html = '';
+  const activeId = CURRENT_PRESET_ID || (all[0] ? all[0].id : '');
+  if(userList.length){
+    html += '<optgroup label="我的预设">' + userList.map(function(p){
+      return '<option value="'+esc(p.id)+'" '+(p.id===activeId?'selected':'')+'>'+esc(optText(p))+'</option>';
+    }).join('') + '</optgroup>';
+  }
+  html += '<optgroup label="内置推荐预设">' + builtins.map(function(p){
+    return '<option value="'+esc(p.id)+'" '+(p.id===activeId?'selected':'')+'>'+esc(optText(p))+'</option>';
+  }).join('') + '</optgroup>';
+  sel.innerHTML = html;
+  sel.value = activeId;
+  const activePreset = all.find(function(x){ return x.id === activeId; });
+  const resetBtn = $('presetResetBtn'), delBtn = $('presetDelBtn');
+  if(activePreset){
+    if(resetBtn) resetBtn.style.display = (activePreset.builtin && activePreset.overridden) ? '' : 'none';
+    if(delBtn) delBtn.style.display = activePreset.builtin ? 'none' : '';
+  }
+  pills.innerHTML = all.map(function(p){
+    const tagsHtml = (p.tags||[]).map(function(t){ return '<span class="preset-tag">'+esc(t)+'</span>'; }).join('');
+    const editHtml = '<button class="preset-del" title="载入并编辑名称/标签/设置" onclick="event.stopPropagation();applyPresetById(\''+esc(p.id)+'\',{focusEdit:true})">✎</button>';
+    const delHtml = p.builtin
+      ? (p.overridden ? '<button class="preset-del" title="还原内置默认" onclick="event.stopPropagation();resetPresetById(\''+esc(p.id)+'\')">↺</button>' : '')
+      : '<button class="preset-del" title="删除预设" onclick="event.stopPropagation();deletePresetById(\''+esc(p.id)+'\')">×</button>';
+    return '<span class="preset-pill'+(p.id===CURRENT_PRESET_ID?' on':'')+'" onclick="applyPresetById(\''+esc(p.id)+'\')">'+tagsHtml+'<span>'+esc(p.name)+(p.overridden?' *':'')+'</span>'+editHtml+delHtml+'</span>';
+  }).join('');
+}
+
+/* ===== 可折叠卡片（Skill 池 / 指令预览与编辑） ===== */
+function setCardOpen(cardId, btnId, open){
+  const c = $(cardId); if(!c) return;
+  c.classList.toggle('collapsed', !open);
+  const t = $(btnId); if(!t) return;
+  const lbl = t.querySelector('.lbl');
+  if(lbl) lbl.textContent = open ? '收起' : '展开';
+  t.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function toggleCard(cardId, btnId){
+  const c = $(cardId); if(!c) return;
+  const open = c.classList.contains('collapsed');
+  setCardOpen(cardId, btnId, open);
+  if(open && cardId === 'promptEditCard' && typeof renderPromptEditors === 'function') renderPromptEditors();
+}
+
+/* ===== 启动 ===== */
+function renderAll(){
+  renderMode();
+  renderCats();                 // 先把全部分类渲染出来，避免其它卡片出错时 Skill 池空白
+  renderSlots();
+  syncHandoffDir();
+  renderPresets();
+  if(typeof renderPromptEditors==='function') renderPromptEditors();
+  setCardOpen('skillCard', 'skillToggle', true);
+  setCardOpen('promptEditCard', 'promptToggle', true);
+  try{ localStorage.removeItem(LS_GEN); }catch(e){}
+  updateGenBtn();
+}
+/* 先回填草稿，再加载目录：目录加载会写草稿（默认项目目录），顺序反了会把历史冲掉 */
+const RESTORED = load();
+loadCatalog();
+window.__relayState = S;   // 调试/自动化测试用，不影响界面
+ensureMinSlots();
+if(S.skills.selected.size===0){ SK.categories.forEach(function(c){ S.skills.selected.add(c.key); }); }
+renderAll();
+footBoot();   // 底部说明每次打开都收起（按钮始终保留，不挡内容）
+if(RESTORED){
+  const t0 = ($('taskTitle').value || '').trim();
+  const g0 = ($('taskGoal').value || '').trim();
+  if(t0 || g0) toast('已回到上次的任务：' + (t0 || g0.slice(0, 36)));
+}
+/* 关页 → 通知本地服务退出（sendBeacon 在页面卸载时也能把请求发出去）。
+   服务那边还有 25 秒宽限：刷新页面会立刻重新请求，等于撤销退出。 */
+function sayBye(){
+  try{
+    if(!LOCAL.ok) return;
+    if(navigator.sendBeacon){
+      navigator.sendBeacon(LOCAL.url+'/__bye', 'bye');
+    }else{
+      fetch(LOCAL.url+'/__bye', { method:'POST', keepalive:true }).catch(function(){});
+    }
+  }catch(e){}
+}
+window.addEventListener('pagehide', sayBye);
+window.addEventListener('beforeunload', sayBye);
+window.addEventListener('pageshow', function(e){ if(e && e.persisted) pingLocal(); });   // 从 bfcache 回来时服务可能已经退了
+$('projectDir').addEventListener('input', function(){ syncHandoffDir(); if(typeof renderPromptEditors==='function') renderPromptEditors(); });
+['taskTitle','taskDue','taskGoal','selfBeat','limitAction','retry','maxSkip',
+ 'emptyPolicy','faultRelay','parallelPolicy','maxParallel']
+  .forEach(function(id){
+    if($(id)){
+      $(id).addEventListener('input', function(){ save(); if(typeof renderPromptEditors==='function') renderPromptEditors(); });
+      $(id).addEventListener('change', function(){ save(); if(typeof renderPromptEditors==='function') renderPromptEditors(); });
+    }
+  });
+/* 探一下本地服务在不在：在 -> 材料能直接落进项目目录并同步监控按钮状态 */
+pingLocal().then(function(ok){ if(ok && typeof refreshMonitorState === 'function') refreshMonitorState(); });
+setInterval(pingLocal, 20000);   // 服务晚启动了也能自己接上
+</script>
+</body>
+</html>

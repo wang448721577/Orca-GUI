@@ -1,0 +1,38 @@
+# r01 · 记事本冒烟 · 无标题 - Notepad
+# 控件树 34 个元素；序号是本次快照的操作凭据（--index N 等），界面一变就作废、操作前重读
+# 用法：把序号填进 relay-config.json 该位的 gui_index / gui_new_task / gui_model_button / gui_send_button
+# 注意：序号是本次快照的操作凭据，界面一变就作废，操作前重读
+#1 [Pane] (无名) {NotepadTextBox} (528,434,2376,1168)
+  #2 [Document] 文本编辑器 {RichEditD2DPT} (528,434,2376,1168)
+#3 [Pane] (无名) {Microsoft.UI.Content.DesktopChildSiteBri} (608,304,574,64)
+  #4 [Pane] (无名) {InputSiteWindowClass} (608,304,574,64) nofocus
+    #5 [Tab] (无名) {Microsoft.UI.Xaml.Controls.TabView} (608,304,574,64) nofocus
+      #6 [List] (无名) {ListView} (612,304,496,64) nofocus
+        #7 [TabItem] 无标题. 未修改。 {ListViewItem} (616,304,492,64)
+          #8 [Text] 无标题 {TextBlock} (642,320,73,31) nofocus
+          #9 [Button] 关闭标签页 {Button} (1026,312,64,48) nofocus
+      #10 [Button] 添加新标签页 {Button} (1114,316,64,48)
+#11 [Pane] (无名) {Microsoft.UI.Content.DesktopChildSiteBri} (528,368,2376,66)
+  #12 [Pane] (无名) {InputSiteWindowClass} (528,368,2376,66) nofocus
+    #13 [MenuBar] (无名) {} (528,368,336,64) nofocus
+      #14 [MenuItem] 文件 {Microsoft.UI.Xaml.Controls.MenuBarItem} (536,368,96,64)
+      #15 [MenuItem] 编辑 {Microsoft.UI.Xaml.Controls.MenuBarItem} (648,368,96,64)
+      #16 [MenuItem] 查看 {Microsoft.UI.Xaml.Controls.MenuBarItem} (760,368,96,64)
+    #17 [Button] 标题 {Microsoft.UI.Xaml.Controls.DropDownButto} (1388,368,112,64)
+    #18 [Button] 列表 {Microsoft.UI.Xaml.Controls.DropDownButto} (1500,368,112,64)
+    #19 [Button] 加粗(Ctrl+B) {ToggleButton} (1612,368,64,64)
+    #20 [Button] 斜体(Ctrl+I) {ToggleButton} (1676,368,64,64)
+    #21 [Button] 删除线(Ctrl+Shift+X) {ToggleButton} (1740,368,64,64)
+    #22 [Button] 链接(Ctrl+K) {ToggleButton} (1804,368,64,64)
+    #23 [Button] 表 {Microsoft.UI.Xaml.Controls.DropDownButto} (1868,368,112,64)
+    #24 [Button] 清除格式设置(Ctrl+空格) {ToggleButton} (1980,368,64,64)
+    #25 [Button] 最近更新 {Button} (2760,370,60,60)
+    #26 [Button] 设置 {Button} (2828,368,60,64)
+#27 [Pane] (无名) {Microsoft.UI.Content.DesktopChildSiteBri} (528,1602,2376,64) disabled
+  #28 [Pane] (无名) {InputSiteWindowClass} (528,1602,2376,64) disabled nofocus
+    #29 [Text] 行 1， 列 1 {TextBlock} (560,1618,127,32) nofocus
+    #30 [Text] 0 个字符 {TextBlock} (738,1618,92,32) nofocus
+    #31 [Text] 纯文本 {TextBlock} (1142,1602,96,64) nofocus
+    #32 [Text] 缩放 {TextBlock} (2162,1618,66,32) nofocus
+    #33 [Text]  Windows (CRLF) {TextBlock} (2298,1618,178,32) nofocus
+    #34 [Text]  UTF-8 {TextBlock} (2634,1618,70,32) nofocus

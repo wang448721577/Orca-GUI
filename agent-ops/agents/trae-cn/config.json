@@ -1,0 +1,158 @@
+{
+  "schema": "agent-adapter/v1",
+  "id": "trae-cn",
+  "name": "TRAE CN",
+  "vendor": "Beijing Yinli Catapult Technology (ByteDance)",
+  "kind": "ide",
+  "optimal": "cdp",
+  "driver": "cdp_ops",
+  "strategies": [
+    "cdp",
+    "uia",
+    "ocr",
+    "manual"
+  ],
+  "headless": false,
+  "launch": "D:\\Users\\YourName\\AppData\\Local\\Programs\\Trae CN\\Trae CN.exe",
+  "exe": "D:\\Users\\YourName\\AppData\\Local\\Programs\\Trae CN\\Trae CN.exe",
+  "gui_process": "Trae CN.exe",
+  "cdp_port": 9234,
+  "host_app": "",
+  "models": [
+    "Seed-2.2-Turbo",
+    "Seed-2.1-Turbo",
+    "Seed-Code",
+    "Coze-2.2-Turbo",
+    "DeepSeek-V4.1-Flash-1214",
+    "Kimi-K3.2-Flash",
+    "GLM-5.4",
+    "GLM-5.3-Flash",
+    "GLM-5.3-FlashX",
+    "GLM-5.3",
+    "MiniMax-M4-Highspeed",
+    "MiniMax-M4",
+    "DeepSeek-V4.1-Flash",
+    "DeepSeek-V4-Pro",
+    "Kimi-K3.1-Pro-Highspeed",
+    "Kimi-K3.1-Pro",
+    "Kimi-K3",
+    "MiMo-V2.6-Flash",
+    "MiMo-V2.6-Pro",
+    "MiniMax-M3.1-Flash",
+    "MiniMax-M3",
+    "Step-5",
+    "Qwen4-Max",
+    "Qwen3.8-Flash",
+    "Qwen3.8-Max",
+    "deepseek/deepseek-v4-flash-vision-exp",
+    "tokeness-ox-alpha-free",
+    "tokeness-hy3",
+    "tokeness-gpt-5.6-terra",
+    "tokeness-deepseek-v4-flash-visio",
+    "tokeness-claude-sonnet-4-6",
+    "tokeness-mimo-v2.5",
+    "tokeness-gpt-5.6-luna",
+    "tokeness-gpt-5.4-mini",
+    "tokeness-gpt-5.4",
+    "tokeness-gemini-3.1-flash-image",
+    "tokeness-codex-auto-review",
+    "tokeness-claude-haiku-4-5",
+    "deepseek-v4-flash",
+    "freellm-auto"
+  ],
+  "recipe": "gui-recipes/TRAE CN.json",
+  "selectors": {
+    "input": [
+      {
+        "kind": "cdp",
+        "css": "textarea, [contenteditable=\"true\"], .ProseMirror, [role=\"textbox\"]"
+      },
+      {
+        "kind": "uia",
+        "type": "Edit",
+        "name_re": "输入|消息|提问|对话|聊天|prompt|message|chat|input"
+      },
+      {
+        "kind": "uia",
+        "type": "Document"
+      },
+      {
+        "kind": "uia",
+        "type": "Group",
+        "class_re": "ProseMirror|tiptap|editor|monaco"
+      }
+    ],
+    "new_task": [
+      {
+        "kind": "cdp",
+        "name_re": "新建任务|新对话|新建对话|New Chat|New Task|New Thread"
+      },
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "^(新建任务|新对话|新建对话|New Chat|New Task|New Thread)$"
+      }
+    ],
+    "model_button": [
+      {
+        "kind": "cdp",
+        "css": "button.core-model-select-trigger"
+      },
+      {
+        "kind": "cdp",
+        "name_re": "模型|Model"
+      },
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "模型|Model"
+      }
+    ],
+    "model_item": [
+      {
+        "kind": "cdp",
+        "css": ".core-model-select-model-item"
+      }
+    ],
+    "permission_button": [
+      {
+        "kind": "cdp",
+        "css": "button[class*='permissionModeTrigger']"
+      }
+    ],
+    "permission_item": [
+      {
+        "kind": "cdp",
+        "css": "[class*='permissionModeItem']"
+      }
+    ],
+    "send_button": [
+      {
+        "kind": "cdp",
+        "css": "button.chat-input-v2-send-button"
+      },
+      {
+        "kind": "cdp",
+        "name_re": "发送|Send"
+      },
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "^(发送|发送消息|Send|Submit)$"
+      }
+    ],
+    "stop_button": [
+      {
+        "kind": "cdp",
+        "css": "button.chat-input-v2-send-button:has([data-testid='chat-icon-stop'])"
+      }
+    ]
+  },
+  "hints": {
+    "page_hint": "solo-lite.html",
+    "assistant": [
+      ".core-finish-card__summary"
+    ],
+    "submit_key": "Enter"
+  }
+}

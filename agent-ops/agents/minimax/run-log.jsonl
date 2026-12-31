@@ -1,0 +1,49 @@
+{"ts": "2026-12-19 19:02:30", "ev": "heartbeat", "step": "01_start", "child_pid": 31412, "t": 0.01, "target_pids": 0, "cdp_up": false}
+{"ts": "2026-12-19 19:02:31", "ev": "heartbeat", "step": "01_start", "child_pid": 31412, "t": 1.05, "target_pids": 1, "cdp_up": false}
+{"ts": "2026-12-19 19:02:32", "ev": "heartbeat", "step": "01_start", "child_pid": 31412, "t": 2.05, "target_pids": 2, "cdp_up": false}
+{"ts": "2026-12-19 19:02:33", "ev": "heartbeat", "step": "01_start", "child_pid": 31412, "t": 3.07, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:33", "ev": "heartbeat", "step": "01_start", "child_pid": 31412, "t": 3.83, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:34", "ev": "heartbeat", "step": "01_start", "child_pid": 31412, "t": 4.57, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:35", "ev": "heartbeat", "step": "01_start", "child_pid": 31412, "t": 5.29, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:36", "ev": "heartbeat", "step": "01_start", "child_pid": 31412, "t": 6.01, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:36", "ev": "heartbeat", "step": "01_start", "child_pid": 31412, "t": 6.72, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:37", "ev": "heartbeat", "step": "01_start", "child_pid": 31412, "t": 7.45, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:38", "ev": "step_end", "step": "01_start", "script": "01_start.py", "child_pid": 31412, "exit_code": 0, "ok": true, "elapsed_sec": 8.15, "heartbeats": 10, "result": {"ok": true, "step": "01_start", "driver": "cdp", "agent": "minimax", "action": "launched-with-cdp", "launch_mode": "wmi", "cdp_port": 9229, "cdp_active": true, "pids": [3904, 22788, 26140, 32108, 32376, 34300, 34364], "window_title": "MiniMax Code", "url": "app://./archon", "ui_ready": true, "current_model": "M3.1-Flash max", "elapsed_sec": 7.57}, "stderr": ""}
+{"ts": "2026-12-19 19:02:38", "ev": "heartbeat", "step": "02_new_task", "child_pid": 12900, "t": 0.01, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:38", "ev": "heartbeat", "step": "02_new_task", "child_pid": 12900, "t": 0.74, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:39", "ev": "heartbeat", "step": "02_new_task", "child_pid": 12900, "t": 1.45, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:40", "ev": "step_end", "step": "02_new_task", "script": "02_new_task.py", "child_pid": 12900, "exit_code": 0, "ok": true, "elapsed_sec": 2.17, "heartbeats": 3, "result": {"ok": true, "step": "02_new_task", "driver": "cdp", "agent": "minimax", "clicked_button": true, "editor_ready": true, "note": "已新建任务（不指定文件夹）", "elapsed_sec": 1.49}, "stderr": ""}
+{"ts": "2026-12-19 19:02:40", "ev": "heartbeat", "step": "03_select_model", "child_pid": 31180, "t": 0.01, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:41", "ev": "heartbeat", "step": "03_select_model", "child_pid": 31180, "t": 0.71, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:41", "ev": "heartbeat", "step": "03_select_model", "child_pid": 31180, "t": 1.43, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:42", "ev": "heartbeat", "step": "03_select_model", "child_pid": 31180, "t": 2.16, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:43", "ev": "step_end", "step": "03_select_model", "script": "03_select_model.py", "child_pid": 31180, "exit_code": 0, "ok": true, "elapsed_sec": 2.88, "heartbeats": 4, "result": {"ok": true, "step": "03_select_model", "driver": "cdp", "agent": "minimax", "requested": "M4", "matched": "M4", "before_model": "M3.1-Flash max", "after_model": "M4 default", "changed": true, "elapsed_sec": 1.96}, "stderr": ""}
+{"ts": "2026-12-19 19:02:43", "ev": "heartbeat", "step": "03_swap_model", "child_pid": 33248, "t": 0.01, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:44", "ev": "heartbeat", "step": "03_swap_model", "child_pid": 33248, "t": 0.73, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:44", "ev": "heartbeat", "step": "03_swap_model", "child_pid": 33248, "t": 1.44, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:45", "ev": "heartbeat", "step": "03_swap_model", "child_pid": 33248, "t": 2.17, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:46", "ev": "step_end", "step": "03_swap_model", "script": "03_select_model.py", "child_pid": 33248, "exit_code": 0, "ok": true, "elapsed_sec": 2.89, "heartbeats": 4, "result": {"ok": true, "step": "03_select_model", "driver": "cdp", "agent": "minimax", "requested": "M3.1-Flash", "matched": "M3.1-Flash", "before_model": "M4 default", "after_model": "M3.1-Flash max", "changed": true, "elapsed_sec": 1.94}, "stderr": ""}
+{"ts": "2026-12-19 19:02:46", "ev": "heartbeat", "step": "04_input_prompt", "child_pid": 34524, "t": 0.01, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:46", "ev": "heartbeat", "step": "04_input_prompt", "child_pid": 34524, "t": 0.73, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:47", "ev": "heartbeat", "step": "04_input_prompt", "child_pid": 34524, "t": 1.42, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:48", "ev": "step_end", "step": "04_input_prompt", "script": "04_input_prompt.py", "child_pid": 34524, "exit_code": 0, "ok": true, "elapsed_sec": 2.16, "heartbeats": 3, "result": {"ok": true, "step": "04_input_prompt", "driver": "cdp", "agent": "minimax", "selector": ".ProseMirror", "length": 55, "verified": true, "elapsed_sec": 1.46}, "stderr": ""}
+{"ts": "2026-12-19 19:02:48", "ev": "heartbeat", "step": "05_send_run", "child_pid": 28544, "t": 0.01, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:49", "ev": "heartbeat", "step": "05_send_run", "child_pid": 28544, "t": 0.72, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:49", "ev": "heartbeat", "step": "05_send_run", "child_pid": 28544, "t": 1.42, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:50", "ev": "step_end", "step": "05_send_run", "script": "05_send_run.py", "child_pid": 28544, "exit_code": 0, "ok": true, "elapsed_sec": 2.19, "heartbeats": 3, "result": {"ok": true, "step": "05_send_run", "driver": "cdp", "agent": "minimax", "clicked_send": true, "running_detected": true, "elapsed_sec": 1.1}, "stderr": ""}
+{"ts": "2026-12-19 19:02:50", "ev": "heartbeat", "step": "06_stop_run", "child_pid": 32316, "t": 0.01, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:51", "ev": "heartbeat", "step": "06_stop_run", "child_pid": 32316, "t": 0.74, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:52", "ev": "heartbeat", "step": "06_stop_run", "child_pid": 32316, "t": 1.45, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:52", "ev": "step_end", "step": "06_stop_run", "script": "06_stop_run.py", "child_pid": 32316, "exit_code": 0, "ok": true, "elapsed_sec": 2.16, "heartbeats": 3, "result": {"ok": true, "step": "06_stop_run", "driver": "cdp", "agent": "minimax", "action": "clicked-stop", "stopped_verified": true, "elapsed_sec": 1.05}, "stderr": ""}
+{"ts": "2026-12-19 19:02:52", "ev": "heartbeat", "step": "07_close", "child_pid": 12784, "t": 0.01, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:53", "ev": "heartbeat", "step": "07_close", "child_pid": 12784, "t": 0.73, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:54", "ev": "heartbeat", "step": "07_close", "child_pid": 12784, "t": 1.44, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:55", "ev": "heartbeat", "step": "07_close", "child_pid": 12784, "t": 2.14, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:55", "ev": "heartbeat", "step": "07_close", "child_pid": 12784, "t": 2.86, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:56", "ev": "heartbeat", "step": "07_close", "child_pid": 12784, "t": 3.58, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:57", "ev": "heartbeat", "step": "07_close", "child_pid": 12784, "t": 4.3, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:58", "ev": "heartbeat", "step": "07_close", "child_pid": 12784, "t": 5.02, "target_pids": 7, "cdp_up": true}
+{"ts": "2026-12-19 19:02:58", "ev": "heartbeat", "step": "07_close", "child_pid": 12784, "t": 5.73, "target_pids": 7, "cdp_up": false}
+{"ts": "2026-12-19 19:02:59", "ev": "heartbeat", "step": "07_close", "child_pid": 12784, "t": 6.47, "target_pids": 0, "cdp_up": false}
+{"ts": "2026-12-19 19:03:00", "ev": "heartbeat", "step": "07_close", "child_pid": 12784, "t": 7.49, "target_pids": 0, "cdp_up": false}
+{"ts": "2026-12-19 19:03:01", "ev": "step_end", "step": "07_close", "script": "07_close.py", "child_pid": 12784, "exit_code": 0, "ok": true, "elapsed_sec": 8.5, "heartbeats": 11, "result": {"ok": true, "step": "07_close", "driver": "cdp", "agent": "minimax", "action": "graceful-then-taskkill", "before_pids": [3904, 22788, 26140, 32108, 32376, 34300, 34364], "remaining_pids": [], "cdp_port_closed": true, "elapsed_sec": 7.41}, "stderr": ""}

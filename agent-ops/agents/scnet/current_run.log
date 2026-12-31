@@ -1,0 +1,6 @@
+{
+  "ok": false,
+  "error": {
+    "message": "Capability is not exposed by the SCNet CLI: 你好"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "version": "3.13",
+  "agent": "Capy",
+  "process": "Capy.exe",
+  "cdp_port": 9333,
+  "note": "2026-12-31 CDP DOM 实测（v0.14.1）。UIA 只有空壳（自绘），必须走 CDP（启动带 --remote-debugging-port=9333）。模型与强度同菜单：按钮 aria-label=\"Model: <模型> <强度>\"，effort 档位 instant/minimal/low/medium/high/xhigh(Extra high)/max/persistent。",
+  "selectors": {
+    "input": [
+      {
+        "kind": "cdp",
+        "css": "[aria-label='Message']"
+      },
+      {
+        "kind": "cdp",
+        "css": "div[contenteditable='true']"
+      }
+    ],
+    "new_task": [
+      {
+        "kind": "cdp",
+        "css": "button[aria-label='New thread']"
+      }
+    ],
+    "new_captain": [
+      {
+        "kind": "cdp",
+        "css": "button[aria-label='New Captain']"
+      }
+    ],
+    "model_button": [
+      {
+        "kind": "cdp",
+        "css": "[aria-label^='Model:']"
+      }
+    ],
+    "model_item": [
+      {
+        "kind": "cdp",
+        "css": "[role='listbox'] div.relative.flex.w-full.min-w-0"
+      }
+    ],
+    "intensity_button": [
+      {
+        "kind": "cdp",
+        "css": "[aria-label^='Model:']"
+      }
+    ],
+    "intensity_item": [
+      {
+        "kind": "cdp",
+        "css": "[data-fit-width='effort']"
+      }
+    ],
+    "thread_config": [
+      {
+        "kind": "cdp",
+        "css": "button[aria-label='Thread configuration']"
+      }
+    ]
+  },
+  "hints": {
+    "submit_key": "Enter",
+    "model_picker_source": "model-picker-lab/picker.tsx",
+    "effort_labels": {
+      "instant": "Instant",
+      "minimal": "Minimal",
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "xhigh": "Extra high",
+      "max": "Max",
+      "persistent": "Persistent"
+    }
+  }
+}

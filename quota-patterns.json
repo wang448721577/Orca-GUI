@@ -1,0 +1,65 @@
+{
+  "version": "3.9",
+  "note": "额度/限流识别表（借鉴 Orca acp-dialects，2026-12-14）。条目两种写法：普通字符串=不区分大小写的子串匹配；/正则/flags=正则。billing=计费/欠费拒绝（不会自动重置，别等）；rate_limit=限流（会重置，可记 resets_at）。项目可在 relay/quota-patterns.json 放同名文件覆盖/追加；agent 节按软件名（agentName）追加专属词条。",
+  "billing": [
+    "/\\b(?:insufficient[ _-]?(?:balance|quota|credits?|account funds)|credit limit exceeded|payment required|account invoice is overdue|billing_(?:error|not_configured)|deactivated_workspace|usage_not_included)\\b/i",
+    "/\\bplease add or update your payment method/i",
+    "/\\b(?:package|subscription|plan) (?:has )?(?:expired|is expired)\\b/i",
+    "/\\byour current subscription plan does not (?:yet )?include\\b/i",
+    "/\\bx-ratelimit-limit-[a-z0-9-]+:\\s*0(?![\\d.])/i",
+    "余额不足",
+    "欠费",
+    "请充值",
+    "充值后",
+    "套餐已过期",
+    "套餐到期",
+    "订阅已过期",
+    "积分不足，无法继续",
+    "需要升级套餐",
+    "payment method"
+  ],
+  "rate_limit": [
+    "/\\b(?:usage|rate)[ _-]?limit\\b/i",
+    "/\\bquota (?:reached|exceeded|exhausted)\\b/i",
+    "/\\bhave exhausted your (?:quota|capacity)\\b/i",
+    "/\\b(?:weekly|daily|hourly) (?:usage |quota )?(?:limit|quota)\\b/i",
+    "/\\bfree model rate limit\\b/i",
+    "/\\btoo many requests\\b/i",
+    "/\\btry again (?:in|later)\\b/i",
+    "额度",
+    "限流",
+    "超出限制",
+    "out of tokens",
+    "/\\bexceeded\\b/i",
+    "请求过于频繁",
+    "稍后再试",
+    "达到上限",
+    "已用完",
+    "用尽"
+  ],
+  "window_weekly": [
+    "/\\bweekly\\b/i",
+    "每周",
+    "周限"
+  ],
+  "window_credits": [
+    "/\\bcredits?\\b/i",
+    "积分"
+  ],
+  "window_session": [
+    "/\\b(?:5-hour|rolling|per-hour|hourly)\\b/i",
+    "小时限",
+    "每小时"
+  ],
+  "reset_lead_re": "/(?:resets?\\s*(?:in|after)|(?:retry|try again)\\s*in)\\s+~?\\s*/gi",
+  "reset_zh_re": "/((?:\\d+\\s*(?:天|日|个小时|小时|分钟|分|秒)\\s*(?:[,、]\\s*)?){1,6})后\\s*(?:重置|恢复|再试|再来)/gi",
+  "reset_utc_re": "/\\bat\\s+(\\d{1,2}):(\\d{2})\\s*UTC\\b/i",
+  "agent": {
+    "MiniMax Code": {
+      "rate_limit": ["/积分(?:已)?(?:用完|耗尽|不足)/", "usage limit"]
+    },
+    "Claude Code": {
+      "rate_limit": ["approaching your limit", "usage limit"]
+    }
+  }
+}

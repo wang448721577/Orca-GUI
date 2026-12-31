@@ -1,0 +1,57 @@
+{
+  "version": "3.13",
+  "agent": "SCiNet 计算服务",
+  "process": "计算服务.exe",
+  "cdp_port": 0,
+  "note": "2026-12-31 实测：主链路走官方 CLI（scnet.cmd invoke，559 能力，live-electron-main-rpc）。五链路：launch（隔离实例+CDP）→ sessions.create → chat.prompt → sessions.set-model → sessions.set-thinking-level。thinking-level 枚举 default/off/minimal/low/medium/high/xhigh/max；speed 枚举 standard/fast/ultrafast。GUI 配方仅作兜底（Electron，UIA 待实测）。启动注意：进程环境须清除 ELECTRON_RUN_AS_NODE/NODE_OPTIONS（否则被当 Node 启动即退）。",
+  "cli": {
+    "entry": "C:\\Users\\YourName\\AppData\\Roaming\\scnet-client\\cli\\scnet.cmd",
+    "driver_descriptor": "C:\\Users\\YourName\\AppData\\Roaming\\scnet-client\\cli\\runtime.json",
+    "methods": {
+      "new_task": "sessions.create",
+      "prompt": "chat.prompt",
+      "set_model": "sessions.set-model",
+      "set_intensity": "sessions.set-thinking-level",
+      "status": "status",
+      "launch": "launch --target installed",
+      "events": "events"
+    },
+    "thinking_levels": ["default", "off", "minimal", "low", "medium", "high", "xhigh", "max"],
+    "speed_modes": ["standard", "fast", "ultrafast"],
+    "own_models": ["scnet-max", "scnet-pro"]
+  },
+  "selectors": {
+    "input": [
+      {
+        "kind": "uia",
+        "type": "Edit",
+        "name_re": "输入|消息|prompt"
+      }
+    ],
+    "new_task": [
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "^新建任务$|^新建$"
+      }
+    ],
+    "model_button": [
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "模型|model"
+      }
+    ],
+    "send_button": [
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "^发送$|^运行$"
+      }
+    ]
+  },
+  "hints": {
+    "submit_key": "Enter",
+    "env_clean_required": ["ELECTRON_RUN_AS_NODE", "NODE_OPTIONS"]
+  }
+}

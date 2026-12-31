@@ -1,0 +1,26 @@
+{
+  "schema": "agent-adapter/v1",
+  "id": "claude-code",
+  "name": "Claude Code",
+  "vendor": "Anthropic",
+  "kind": "cli",
+  "optimal": "cli",
+  "driver": "cli_ops",
+  "strategies": [
+    "cli",
+    "manual"
+  ],
+  "headless": true,
+  "launch": "\"D:\\示例大学办公文件\\智能体软件保存文件目录\\claude_data\\local_Claude-3p\\claude-code\\2.1.358\\30b9c0b19dc4\\claude.exe\" -p \"{prompt}\"",
+  "exe": "D:\\示例大学办公文件\\智能体软件保存文件目录\\claude_data\\local_Claude-3p\\claude-code\\2.1.358\\30b9c0b19dc4\\claude.exe",
+  "gui_process": "claude.exe",
+  "cdp_port": 0,
+  "host_app": "",
+  "models": [
+    "claude-opus-4-5",
+    "claude-sonnet-4-5",
+    "claude-haiku-4-5"
+  ],
+  "recipe": "",
+  "selectors": {}
+}

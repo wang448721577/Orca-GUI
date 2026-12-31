@@ -1,0 +1,54 @@
+{
+  "version": "3.10",
+  "id": "evoflow",
+  "agent": "EvoFlow",
+  "process": "evoflow.exe",
+  "exe": "D:\\Users\\YourName\\AppData\\Local\\EvoFlow\\evoflow.exe",
+  "cdp_port": 0,
+  "optimal": "uia",
+  "strategies": [
+    "uia",
+    "ocr",
+    "manual"
+  ],
+  "ocr_fallback": true,
+  "selectors": {
+    "input": [
+      {
+        "kind": "uia",
+        "type": "Edit",
+        "name_re": "输入|消息|提问|对话|聊天|prompt|message|chat|input"
+      },
+      {
+        "kind": "uia",
+        "type": "Document"
+      },
+      {
+        "kind": "uia",
+        "type": "Group",
+        "class_re": "ProseMirror|tiptap|editor|monaco"
+      }
+    ],
+    "new_task": [
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "^(新建任务|新对话|新建对话|New Chat|New Task|New Thread)$"
+      }
+    ],
+    "model_button": [
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "模型|Model"
+      }
+    ],
+    "send_button": [
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "^(发送|发送消息|Send|Submit)$"
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "agent-adapter/v1",
+  "id": "freebuff",
+  "name": "Freebuff",
+  "vendor": "Freebuff",
+  "kind": "desktop",
+  "optimal": "cdp",
+  "driver": "cdp_ops",
+  "strategies": [
+    "cdp",
+    "uia",
+    "ocr",
+    "manual"
+  ],
+  "headless": false,
+  "launch": "D:/Program Files/Freebuff/Freebuff.exe --remote-debugging-port=9334",
+  "exe": "D:/Program Files/Freebuff/Freebuff.exe",
+  "gui_process": "Freebuff.exe",
+  "cdp_port": 9334,
+  "host_app": "",
+  "models": [
+    "muse-ember-1.1-free",
+    "beam-free",
+    "nemotron-3.5-lightning"
+  ],
+  "recipe": "gui-recipes/Freebuff.json",
+  "selectors": {}
+}

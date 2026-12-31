@@ -1,0 +1,31 @@
+{
+  "agent": "Demo Plug Agent",
+  "process": "",
+  "cdp_port": 0,
+  "selectors": {
+    "input": [
+      {
+        "kind": "uia",
+        "type": "Edit"
+      },
+      {
+        "kind": "uia",
+        "type": "Document"
+      }
+    ],
+    "new_task": [
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "新建任务|新对话|New Chat|New Task"
+      }
+    ],
+    "send_button": [
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "发送|Send|Submit"
+      }
+    ]
+  }
+}

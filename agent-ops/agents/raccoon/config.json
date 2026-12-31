@@ -1,0 +1,123 @@
+{
+  "schema": "agent-adapter/v1",
+  "id": "raccoon",
+  "name": "商汤小浣熊",
+  "vendor": "Raccoon Team (商汤)",
+  "kind": "desktop",
+  "optimal": "cdp",
+  "driver": "cdp_ops",
+  "strategies": [
+    "cdp",
+    "uia",
+    "ocr",
+    "manual"
+  ],
+  "headless": false,
+  "launch": "D:\\Program Files\\@raccoonoffice-desktop\\商汤小浣熊.exe",
+  "launch_args": [
+    "--client-profile",
+    "D:\\示例大学办公文件\\智能体软件保存文件目录\\raccoon_data\\home_.office-raccoon"
+  ],
+  "exe": "D:\\Program Files\\@raccoonoffice-desktop\\商汤小浣熊.exe",
+  "gui_process": "商汤小浣熊.exe",
+  "cdp_port": 9258,
+  "host_app": "",
+  "models": [
+    "Raccoon-Work",
+    "DeepSeek-V4.1-Flash-1214",
+    "DeepSeek-V4.1-Flash-1017",
+    "GLM-5.4",
+    "GLM-5.3-Flash",
+    "Kimi-K3.1-Pro",
+    "MiniMax-M4",
+    "Qwen4-Max",
+    "SenseNova-6.9-Flash",
+    "SenseNova-6.8-Flash-Lite"
+  ],
+  "recipe": "gui-recipes/商汤小浣熊.json",
+  "selectors": {
+    "input": [
+      {
+        "kind": "cdp",
+        "css": "textarea, [contenteditable=\"true\"], .ProseMirror, [role=\"textbox\"]"
+      },
+      {
+        "kind": "uia",
+        "type": "Edit",
+        "name_re": "输入|消息|提问|对话|聊天|prompt|message|chat|input"
+      },
+      {
+        "kind": "uia",
+        "type": "Document"
+      },
+      {
+        "kind": "uia",
+        "type": "Group",
+        "class_re": "ProseMirror|tiptap|editor|monaco"
+      }
+    ],
+    "new_task": [
+      {
+        "kind": "cdp",
+        "name_re": "新建任务|新对话|新建对话|New Chat|New Task|New Thread"
+      },
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "^(新建任务|新对话|新建对话|New Chat|New Task|New Thread)$"
+      }
+    ],
+    "model_button": [
+      {
+        "kind": "cdp",
+        "css": "button[aria-label*=\"选择模型\"]"
+      },
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "模型|Model"
+      }
+    ],
+    "model_sub_button": [
+      {
+        "kind": "cdp",
+        "css": ".desktop-reasoning-model button"
+      }
+    ],
+    "model_item": [
+      {
+        "kind": "cdp",
+        "css": ".desktop-unified-model-item"
+      }
+    ],
+    "permission_button": [
+      {
+        "kind": "cdp",
+        "css": "button[aria-label=\"选择权限\"]"
+      }
+    ],
+    "permission_item": [
+      {
+        "kind": "cdp",
+        "css": "[role=\"menuitemradio\"]"
+      }
+    ],
+    "send_button": [
+      {
+        "kind": "cdp",
+        "name_re": "发送|Send"
+      },
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "^(发送|发送消息|Send|Submit)$"
+      }
+    ],
+    "stop_button": [
+      {
+        "kind": "cdp",
+        "css": "button[aria-label=\"停止回答\"]"
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "agent-adapter/v1",
+  "id": "capy",
+  "name": "Capy",
+  "vendor": "Capy",
+  "kind": "desktop",
+  "optimal": "cdp",
+  "driver": "cdp_ops",
+  "strategies": [
+    "cdp",
+    "uia",
+    "ocr",
+    "manual"
+  ],
+  "headless": false,
+  "launch": "D:/Program Files/Capy/Capy.exe --remote-debugging-port=9333",
+  "exe": "D:/Program Files/Capy/Capy.exe",
+  "gui_process": "Capy.exe",
+  "cdp_port": 9333,
+  "host_app": "",
+  "models": [
+    "Particle-1",
+    "GLM-5.3-Flash",
+    "DeepSeek V4.1 Flash 1214",
+    "Claude Sonnet 5.6",
+    "Claude Opus 5.6",
+    "GPT-6.3 Astra",
+    "GPT-6 Astra"
+  ],
+  "recipe": "gui-recipes/Capy.json",
+  "selectors": {}
+}

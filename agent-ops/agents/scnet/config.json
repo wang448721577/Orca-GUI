@@ -1,0 +1,25 @@
+{
+  "schema": "agent-adapter/v1",
+  "id": "scnet",
+  "name": "SCiNet 计算服务",
+  "vendor": "曙光 Sugon",
+  "kind": "cli",
+  "optimal": "cli",
+  "driver": "cli_ops",
+  "strategies": [
+    "cli",
+    "manual"
+  ],
+  "headless": true,
+  "launch": "C:/Users/YourName/AppData/Roaming/scnet-client/cli/scnet.cmd invoke",
+  "exe": "d:/Program Files/scnet-client/计算服务.exe",
+  "gui_process": "计算服务.exe",
+  "cdp_port": 0,
+  "host_app": "",
+  "models": [
+    "scnet-max",
+    "scnet-pro"
+  ],
+  "recipe": "",
+  "selectors": {}
+}

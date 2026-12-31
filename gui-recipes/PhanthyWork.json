@@ -1,0 +1,87 @@
+{
+  "version": "3.13",
+  "agent": "PhanthyWork",
+  "process": "PhanthyWork.exe",
+  "cdp_port": 0,
+  "note": "2026-12-31 --dump-tree 实测（v2.56.3）。UIA 树完整，走 uia 为主。强度=设置里的「推理强度」（低/中/高/最大），模型菜单项名带成功率与倍率后缀，用前缀正则匹配。",
+  "selectors": {
+    "input": [
+      {
+        "kind": "uia",
+        "type": "Edit",
+        "class_re": "composer-textarea"
+      },
+      {
+        "kind": "uia",
+        "type": "Edit",
+        "name_re": "任何想法"
+      }
+    ],
+    "new_task": [
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "^新建任务$"
+      }
+    ],
+    "model_button": [
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "expand_more$"
+      }
+    ],
+    "model_item": [
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "^(Phai-A1|Phanthy-|Phano-|Phana-|kimi-|glm-|deepseek-)"
+      }
+    ],
+    "send_button": [
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "^运行$"
+      }
+    ],
+    "permission": [
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "^允许完全访问$"
+      }
+    ],
+    "intensity_button": [
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "expand_more$"
+      }
+    ],
+    "intensity_item": [
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "^(低|中|高|最大)$"
+      },
+      {
+        "kind": "uia",
+        "type": "MenuItem",
+        "name_re": "^(低|中|高|最大|Low|Medium|High|Max)$"
+      }
+    ],
+    "token_saver": [
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "极致省.Token"
+      }
+    ]
+  },
+  "hints": {
+    "submit_key": "Enter",
+    "assistant": [],
+    "quota_ignore": ["积分活动", "邀请开工搭子"]
+  }
+}

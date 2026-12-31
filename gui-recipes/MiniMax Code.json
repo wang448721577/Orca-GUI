@@ -1,0 +1,128 @@
+{
+ "version": "3.10",
+ "agent": "MiniMax Code",
+ "process": "MiniMax Code.exe",
+ "cdp_port": 9229,
+ "selectors": {
+  "input": [
+   {
+    "kind": "cdp",
+    "css": ".ProseMirror"
+   },
+   {
+    "kind": "uia",
+    "type": "Group",
+    "class_re": "tiptap|ProseMirror",
+    "name_re": "输入消息"
+   }
+  ],
+  "new_project": [
+   {
+    "kind": "cdp",
+    "css": "[data-testid='project-selector-trigger']"
+   },
+   {
+    "kind": "cdp",
+    "css": "[data-testid='sidebar-create-project-trigger']"
+   }
+  ],
+  "new_project_name": [
+   {
+    "kind": "cdp",
+    "css": "[data-testid='desktop-project-workspace-name']"
+   }
+  ],
+  "new_project_location": [
+   {
+    "kind": "cdp",
+    "css": "[data-testid='desktop-project-location-trigger']"
+   }
+  ],
+  "new_project_submit": [
+   {
+    "kind": "cdp",
+    "css": "[data-testid='desktop-project-create-submit']"
+   }
+  ],
+  "new_task": [
+   {
+    "kind": "cdp",
+    "css": "button[aria-label='新建任务']"
+   },
+   {
+    "kind": "uia",
+    "type": "Button",
+    "name_re": "^新建任务$"
+   }
+  ],
+  "model_button": [
+   {
+    "kind": "cdp",
+    "css": "[data-testid='model-selector-trigger']"
+   },
+   {
+    "kind": "uia",
+    "type": "Button",
+    "class_re": "mavis-model-selector-trigger"
+   }
+  ],
+  "model_item": [
+   {
+    "kind": "cdp",
+    "css": "[data-testid='model-menu-card-models'] button"
+   },
+   {
+    "kind": "cdp",
+    "css": ".mavis-menu-item button"
+   }
+  ],
+  "send_button": [
+   {
+    "kind": "cdp",
+    "css": "[data-testid='send-button']"
+   },
+   {
+    "kind": "uia",
+    "type": "Button",
+    "name_re": "^发送消息$"
+   }
+  ],
+  "stop_button": [
+   {
+    "kind": "cdp",
+    "css": "[data-testid='stop-button']"
+   },
+   {
+    "kind": "uia",
+    "type": "Button",
+    "name_re": "^停止生成$"
+   }
+  ],
+  "permission": [
+   {
+    "kind": "cdp",
+    "css": "[data-testid='permission-mode-trigger']"
+   },
+   {
+    "kind": "uia",
+    "type": "Button",
+    "name_re": "^始终授权$"
+   }
+  ],
+  "model_sub_button": [
+   {
+    "kind": "cdp",
+    "css": "[data-testid='model-menu-card-header']"
+   }
+  ]
+ },
+ "hints": {
+  "assistant": [
+   ".mavis-answer-flow"
+  ],
+  "quota_ignore": [
+   "升级套餐"
+  ],
+  "submit_key": "Enter"
+ }
+}

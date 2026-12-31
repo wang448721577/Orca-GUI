@@ -1,0 +1,25 @@
+{
+  "schema": "agent-adapter/v1",
+  "id": "hermes",
+  "name": "Hermes",
+  "vendor": "Nous Research",
+  "kind": "cli",
+  "optimal": "cli",
+  "driver": "cli_ops",
+  "strategies": [
+    "cli",
+    "acp",
+    "manual"
+  ],
+  "headless": true,
+  "launch": "hermes -z \"{prompt}\"",
+  "exe": "C:\\Users\\YourName\\AppData\\Local\\hermes\\bin\\hermes.exe",
+  "gui_process": "hermes.exe",
+  "cdp_port": 0,
+  "host_app": "",
+  "models": [
+    "auto"
+  ],
+  "recipe": "",
+  "selectors": {}
+}

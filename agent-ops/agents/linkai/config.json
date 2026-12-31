@@ -1,0 +1,90 @@
+{
+  "schema": "agent-adapter/v1",
+  "id": "linkai",
+  "name": "LinkAI",
+  "vendor": "CowAgent",
+  "kind": "desktop",
+  "optimal": "cdp",
+  "driver": "cdp_ops",
+  "strategies": [
+    "cdp",
+    "uia",
+    "ocr",
+    "manual"
+  ],
+  "headless": false,
+  "launch": "D:\\Program Files\\LinkAI\\LinkAI.exe",
+  "exe": "D:\\Program Files\\LinkAI\\LinkAI.exe",
+  "gui_process": "LinkAI.exe",
+  "cdp_port": 9244,
+  "host_app": "",
+  "models": [
+    "auto"
+  ],
+  "recipe": "gui-recipes/LinkAI.json",
+  "selectors": {
+    "input": [
+      {
+        "kind": "cdp",
+        "css": "textarea, [contenteditable=\"true\"], .ProseMirror, [role=\"textbox\"]"
+      },
+      {
+        "kind": "uia",
+        "type": "Edit",
+        "name_re": "输入|消息|提问|对话|聊天|prompt|message|chat|input"
+      },
+      {
+        "kind": "uia",
+        "type": "Document"
+      },
+      {
+        "kind": "uia",
+        "type": "Group",
+        "class_re": "ProseMirror|tiptap|editor|monaco"
+      }
+    ],
+    "new_task": [
+      {
+        "kind": "cdp",
+        "name_re": "新建任务|新对话|新建对话|New Chat|New Task|New Thread"
+      },
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "^(新建任务|新对话|新建对话|New Chat|New Task|New Thread)$"
+      }
+    ],
+    "model_button": [
+      {
+        "kind": "cdp",
+        "css": "button:has(.composer-chip-label)"
+      },
+      {
+        "kind": "cdp",
+        "name_re": "模型|Model"
+      },
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "模型|Model"
+      }
+    ],
+    "model_item": [
+      {
+        "kind": "cdp",
+        "css": "div.absolute.bottom-full button.w-full.flex.items-center"
+      }
+    ],
+    "send_button": [
+      {
+        "kind": "cdp",
+        "name_re": "发送|Send"
+      },
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "^(发送|发送消息|Send|Submit)$"
+      }
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "schema": "agent-adapter/v1",
+  "id": "piagent",
+  "name": "Pi Agent",
+  "vendor": "abcwyc",
+  "kind": "desktop",
+  "optimal": "uia",
+  "driver": "uia_ops",
+  "strategies": [
+    "uia",
+    "ocr",
+    "manual"
+  ],
+  "headless": false,
+  "launch": "D:\\Users\\YourName\\AppData\\Local\\Pi Agent\\pi-agent-desktop.exe",
+  "exe": "D:\\Users\\YourName\\AppData\\Local\\Pi Agent\\pi-agent-desktop.exe",
+  "gui_process": "pi-agent-desktop.exe",
+  "cdp_port": 0,
+  "host_app": "",
+  "models": [
+    "auto"
+  ],
+  "recipe": "gui-recipes/Pi Agent.json",
+  "selectors": {
+    "input": [
+      {
+        "kind": "uia",
+        "type": "Edit",
+        "name_re": "输入|消息|提问|对话|聊天|prompt|message|chat|input"
+      },
+      {
+        "kind": "uia",
+        "type": "Document"
+      },
+      {
+        "kind": "uia",
+        "type": "Group",
+        "class_re": "ProseMirror|tiptap|editor|monaco"
+      }
+    ],
+    "new_task": [
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "^(新建任务|新对话|新建对话|New Chat|New Task|New Thread)$"
+      }
+    ],
+    "model_button": [
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "模型|Model"
+      }
+    ],
+    "send_button": [
+      {
+        "kind": "uia",
+        "type": "Button",
+        "name_re": "^(发送|发送消息|Send|Submit)$"
+      }
+    ]
+  }
+}

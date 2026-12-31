@@ -1,0 +1,117 @@
+{
+  "version": "3.9",
+  "note": "per-agent 声明式状态规则（借鉴 Orca agent-state-rules，2026-12-14）。命中 blocked（登录菜单/主题选择器/权限弹窗/更新提示等）→ 执行器立即写 hands-required 并结束该进程，不干等 stall_min。条目写法同 quota-patterns：普通子串（不分大小写）或 /正则/flags。项目可在 relay/agent-state-rules.json 覆盖/追加。",
+  "startup_grace_sec": 120,
+  "rules": [
+    {
+      "id": "login_menu",
+      "state": "blocked",
+      "reason": "登录/注册菜单挡着，只有人能过",
+      "match": [
+        "select login method",
+        "选择登录方式",
+        "请先登录",
+        "请登录",
+        "sign in to continue",
+        "扫码登录",
+        "/log\\s*in\\s*(?:to|with)\\s+(?:your|an)?\\s*(?:account|github|google|email)/i"
+      ]
+    },
+    {
+      "id": "theme_picker",
+      "state": "blocked",
+      "reason": "首次启动的主题/样式选择器挡着（回车会选错主题、粘贴会丢）",
+      "match": [
+        "choose the text style",
+        "choose the text style that looks best",
+        "syntax theme:",
+        "选择文本样式",
+        "选择主题",
+        "/ctrl\\+t\\s*to\\s*(?:disable|enable)/i"
+      ]
+    },
+    {
+      "id": "permission_prompt",
+      "state": "blocked",
+      "reason": "权限确认弹窗等人点（授权/允许）",
+      "match": [
+        "/allow (?:this|the) (?:action|tool|command)\\?/i",
+        "是否允许",
+        "要允许吗",
+        "授权此操作",
+        "/\\(y\\/n\\)\\s*$/i",
+        "/\\bpress (?:y|enter) to (?:allow|continue|confirm)/i"
+      ]
+    },
+    {
+      "id": "update_prompt",
+      "state": "blocked",
+      "reason": "更新提示挡着",
+      "match": [
+        "new version available",
+        "发现新版本",
+        "立即更新",
+        "restart to update"
+      ]
+    },
+    {
+      "id": "welcome_screen",
+      "state": "blocked",
+      "reason": "欢迎/引导界面挡着",
+      "match": [
+        "欢迎使用",
+        "欢迎来到"
+      ]
+    },
+    {
+      "id": "model_picker",
+      "state": "blocked",
+      "reason": "模型选择菜单开着，粘贴会被菜单吃掉",
+      "match": [
+        "select a model",
+        "选择模型",
+        "/^\\s*(?:model|模型)\\s*[:：]\\s*$/i"
+      ]
+    },
+    {
+      "id": "missing_command",
+      "state": "failed",
+      "reason": "shell 报「命令没找到」——agent 根本没起来",
+      "match": [
+        "command not found",
+        "is not recognized as",
+        "不是内部或外部命令",
+        "unknown command",
+        "/^\\S+: \\d+: \\S+: not found$/"
+      ]
+    }
+  ],
+  "agent": {
+    "MiniMax Code": {
+      "rules": [
+        {
+          "id": "minimax_login",
+          "state": "blocked",
+          "reason": "MiniMax 登录界面挡着",
+          "match": ["手机号登录", "验证码登录", "微信扫码登录"]
+        }
+      ]
+    },
+    "Claude Code": {
+      "rules": [
+        {
+          "id": "claude_theme",
+          "state": "blocked",
+          "reason": "Claude 首次启动的主题选择器",
+          "match": ["choose the text style that looks best", "syntax theme:"]
+        },
+        {
+          "id": "claude_login",
+          "state": "blocked",
+          "reason": "Claude 登录方式选择",
+          "match": ["select login method:", "claude account with subscription"]
+        }
+      ]
+    }
+  }
+}

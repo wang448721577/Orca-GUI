@@ -1,0 +1,19 @@
+{
+  "schema": "agent-adapter/v1",
+  "id": "my-new-agent",
+  "name": "My New Agent",
+  "vendor": "",
+  "kind": "desktop",
+  "optimal": "cdp",
+  "driver": "cdp_ops",
+  "strategies": ["cdp", "uia", "ocr", "manual"],
+  "headless": false,
+  "launch": "",
+  "exe": "",
+  "gui_process": "",
+  "cdp_port": 0,
+  "host_app": "",
+  "models": ["auto"],
+  "recipe": "",
+  "selectors": {}
+}

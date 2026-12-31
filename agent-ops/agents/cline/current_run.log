@@ -1,0 +1,2 @@
+[31merror:[0m Unknown command or unquoted prompt: 你好
+Prompt text must be passed as a single quoted argument, for example: cline "fix the tests". Use "cline --help" to see available commands and flags.
