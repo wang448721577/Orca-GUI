@@ -1,8 +1,8 @@
-# Orca-Gui-Jue
+# Orca-GUI
 
 **跨智能体软件的「有限额度接力」调度台** —— 把你电脑上所有 AI 智能体软件（无论 CLI 还是 GUI 桌面软件）的额度串成一条接力链：一位额度耗尽才交下一位，自动换模型、自动接管、夜间无人值守，直到总任务完成。
 
-> 一句话定位：T3 Code / Orca / Paseo 管的是「并行跑多个**编码 agent**」；Orca-Gui-Jue 管的是「串行接力榨干**每一款智能体软件**的有限额度」——包括那些只有图形界面、没有 CLI、没有 API 的软件。
+> 一句话定位：T3 Code / Orca / Paseo 管的是「并行跑多个**编码 agent**」；Orca-GUI 管的是「串行接力榨干**每一款智能体软件**的有限额度」——包括那些只有图形界面、没有 CLI、没有 API 的软件。
 
 ---
 
@@ -38,7 +38,7 @@
 3. **一半软件没有 CLI / API**，只有图形界面——现有的编码 agent 编排工具完全驱动不了它们。
 4. **上下文不共享**。换一个软件接管，总任务是什么、干到哪了、接着干什么，全靠人重新交代。
 
-Orca-Gui-Jue 把这件事自动化：
+Orca-GUI 把这件事自动化：
 
 - 把所有软件排成**接力链**，严格串行：一位真正停了（额度耗尽/失败/报告完成）才起下一位；
 - 干完的活以**文件交接协议**（任务书 + handoff + 接管现状）传给下一位，跨厂商、跨会话、人可读；
@@ -60,7 +60,7 @@ Orca-Gui-Jue 把这件事自动化：
 
 ## 与同类项目对比（T3 Code (Beta) / Orca / Paseo）
 
-| 维度 | **T3 Code (Beta)** | **Orca** | **Paseo** | **Orca-Gui-Jue** |
+| 维度 | **T3 Code (Beta)** | **Orca** | **Paseo** | **Orca-GUI** |
 |---|---|---|---|---|
 | 一句话定位 | 编码 agent 的开源控制面（"one window for every coding agent"） | 多编码 agent 并行的桌面 IDE + Bots | 多 agent 编排 app（跨机器、插件生态） | **跨智能体软件的有限额度接力调度台** |
 | 驱动对象 | CLI / ACP 编码 agent（Claude Code、Codex、Cursor…） | 30+ CLI 编码 agent | 自家 provider 生态的 agent | **任意智能体软件：CLI + GUI 桌面软件（含无 API 的纯界面软件）** |
@@ -77,7 +77,7 @@ Orca-Gui-Jue 把这件事自动化：
 
 ## 它能解决而现有项目解决不了的问题
 
-| # | 问题 | 现有项目（T3 Code / Orca / Paseo） | Orca-Gui-Jue |
+| # | 问题 | 现有项目（T3 Code / Orca / Paseo） | Orca-GUI |
 |---|---|---|---|
 | 1 | **只有图形界面的智能体软件无法被编排**（WorkBuddy、MiniMax Code、智谱清言、豆包、LinkAI、Capy……无 CLI/无 API） | 只驱动 CLI/ACP agent；Orca 的 Computer Use 是通用屏幕操作，需人机协同，不解决「无人值守跑任务」 | UIA/CDP/OCR 注入四通道 + 控件配方，把 GUI 软件当一等公民驱动 |
 | 2 | **多份有限额度无法联合使用**：一款额度用完，任务就断 | 并行模式反而加速烧额度；无「额度耗尽才交棒」语义 | 串行接力 + 额度语义 + 换模型重跑 + 同位续跑，把 10 份小额度拼成一份大额度 |
@@ -169,7 +169,7 @@ sequenceDiagram
 ## 目录结构
 
 ```
-Orca-Gui-Jue/
+Orca-GUI/
 ├── README.md                    # 本文件
 ├── LICENSE                      # MIT
 ├── agent-relay-console.html     # 可视化配置台（双击或经 serve.js 打开）
@@ -203,8 +203,8 @@ Orca-Gui-Jue/
 
 ```powershell
 # 1. 拿到项目
-git clone https://github.com/wang448721577/Orca-Gui-Jue.git
-cd Orca-Gui-Jue
+git clone https://github.com/wang448721577/Orca-GUI.git
+cd Orca-GUI
 
 # 2. Python 依赖（GUI 自动化）
 pip install playwright pywinauto
@@ -306,7 +306,7 @@ description: 一句话说清何时用它（调度器按此匹配任务）
 ```json
 {
   "skills": {
-    "root": "D:\\Orca-Gui-Jue\\skills",
+    "root": "D:\\Orca-GUI\\skills",
     "selected_categories": ["科研"],
     "explicit_skills": { "r01": ["paper2code"] }
   },
